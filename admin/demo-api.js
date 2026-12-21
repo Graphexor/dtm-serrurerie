@@ -1,0 +1,45 @@
+/* Aperçu GitHub Pages : remplace l'API PHP de l'espace artisan par des données FICTIVES.
+   Chargé avant admin.js uniquement dans l'aperçu (dev/build-preview.sh). */
+(function () {
+  var STATS = window.DTM_DEMO_STATS || {};
+  function ago(h) { var d = new Date(Date.now() - h * 3600e3); return d.toISOString().slice(0, 19) + '+01:00'; }
+  var devis = [
+    { id: 'D-DEMO-0001', created_at: ago(1.2), nom: 'Exemple – Client A', tel: '06 00 00 00 01', email: 'client.a@exemple.fr', ville: 'Aubervilliers', service: 'Ouverture de porte', delai: 'Urgent', message: 'Porte claquée, clés à l\'intérieur. 3e étage. (demande fictive de démonstration)', statut: 'nouveau' },
+    { id: 'D-DEMO-0002', created_at: ago(5), nom: 'Exemple – Client B', tel: '06 00 00 00 02', email: 'client.b@exemple.fr', ville: 'Saint-Denis', service: 'Changement de serrure / cylindre', delai: 'Cette semaine', message: 'Changer le cylindre après un déménagement. (demande fictive de démonstration)', statut: 'nouveau' },
+    { id: 'D-DEMO-0003', created_at: ago(26), nom: 'Exemple – Commerce C', tel: '06 00 00 00 03', email: 'commerce.c@exemple.fr', ville: 'Pantin', service: 'Vitrerie / vitrine', delai: 'Urgent', message: 'Vitrine fêlée, mise en sécurité puis remplacement. (demande fictive de démonstration)', statut: 'repondu', reponse_montant: '480', reponse_date: '', reponse_message: 'Bonjour, voici notre devis pour le remplacement de la vitrine.', reponse_at: ago(24) },
+    { id: 'D-DEMO-0004', created_at: ago(70), nom: 'Exemple – Client D', tel: '06 00 00 00 04', email: 'client.d@exemple.fr', ville: 'La Courneuve', service: 'Pose de verrou / serrure multipoints', delai: 'Ce mois-ci', message: 'Ajout d\'un verrou haute sécurité. (demande fictive de démonstration)', statut: 'accepte', reponse_montant: '210', reponse_date: '', reponse_message: 'Bonjour, voici notre proposition.', reponse_at: ago(66) }
+  ];
+  var admins = [
+    { email: 'vous@exemple.fr', created_at: ago(400), added_by: null, actif: true, super: true },
+    { email: 'associe@exemple.fr', created_at: ago(100), added_by: 'vous@exemple.fr', actif: false, super: false }
+  ];
+  function find(id) { return devis.filter(function (d) { return d.id === id; })[0]; }
+  function reply(obj) {
+    return Promise.resolve(new Response(JSON.stringify(obj), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+  }
+  var realFetch = window.fetch.bind(window);
+  window.fetch = function (url, opt) {
+    if (typeof url !== 'string' || url.indexOf('api.php?action=') !== 0) return realFetch(url, opt);
+    var m = url.match(/action=([a-z_]+)(?:&range=(\d+))?/), action = m[1];
+    var body = opt && opt.body ? JSON.parse(opt.body) : {};
+    switch (action) {
+      case 'stats':
+        var s = JSON.parse(JSON.stringify(STATS[m[2] || '30'] || STATS['30']));
+        s.ok = true;
+        return reply(s);
+      case 'devis': return reply({ ok: true, devis: devis });
+      case 'statut': find(body.id).statut = body.statut; return reply({ ok: true });
+      case 'repondre':
+        var d = find(body.id);
+        d.statut = 'repondu'; d.reponse_montant = body.montant; d.reponse_date = body.date; d.reponse_message = body.message; d.reponse_at = ago(0);
+        return reply({ ok: true });
+      case 'supprimer': devis = devis.filter(function (d) { return d.id !== body.id; }); return reply({ ok: true });
+      case 'admins': return reply({ ok: true, admins: admins });
+      case 'admin_ajouter':
+        admins.push({ email: body.email, created_at: ago(0), added_by: 'vous@exemple.fr', actif: false, super: false });
+        return reply({ ok: true, invitation: true });
+      case 'admin_retirer': admins = admins.filter(function (a) { return a.email !== body.email; }); return reply({ ok: true });
+      default: return reply({ ok: false, erreur: 'Action inconnue' });
+    }
+  };
+})();
