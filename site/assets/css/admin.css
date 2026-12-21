@@ -1,6 +1,6 @@
 :root{
-  --ink:#070A1C;--navy:#0E1433;--navy-2:#161E4A;--blue:#3D4BC4;--blue-soft:#E8EAFB;
-  --amber:#FFB547;--bg:#F4F5FA;--card:#fff;--line:#E4E6F0;--text:#121735;--muted:#646A8A;
+  --ink:#0A0D23;--navy:#101640;--navy-2:#141C52;--blue:#3242A8;--blue-soft:#E8EAFB;
+  --amber:#3242A8;--bg:#F4F5FA;--card:#fff;--line:#E4E6F0;--text:#121735;--muted:#646A8A;
   --good:#16884C;--good-bg:#E5F6EC;--warn:#A15C00;--warn-bg:#FFF1DC;--info-bg:#E8EAFB;
   --display:"Barlow Condensed",sans-serif;--body:"Manrope",system-ui,sans-serif;
 }
@@ -16,12 +16,12 @@ button{font:inherit;color:inherit}
 .btn:active{transform:scale(.97)}
 .btn--primary{background:var(--navy);color:#fff}
 .btn--primary:hover{background:var(--navy-2)}
-.btn--amber{background:var(--amber);color:var(--ink)}
+.btn--amber{background:var(--blue);color:#fff}
 .btn--line{background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn--line:hover{box-shadow:inset 0 0 0 1.5px #C5C9DD}
 
 /* login */
-.login{min-height:100vh;display:grid;place-items:center;background:radial-gradient(800px 500px at 80% 0%,rgba(61,75,196,.5),transparent 60%),var(--navy);padding:20px}
+.login{min-height:100vh;display:grid;place-items:center;background:radial-gradient(800px 500px at 80% 0%,rgba(50,66,168,.5),transparent 60%),var(--navy);padding:20px}
 .login__card{background:#fff;border-radius:20px;padding:40px;width:min(420px,100%);display:grid;gap:16px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
 .login__card img{height:64px;width:auto}
 .login__card h1{font:800 34px/1 var(--display);text-transform:uppercase;margin-top:8px}
@@ -56,7 +56,7 @@ button{font:inherit;color:inherit}
 .side__link svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
 .side__link:hover{background:rgba(255,255,255,.06);color:#fff}
 .side__link.is-active{background:rgba(255,255,255,.1);color:#fff}
-.pill{margin-left:auto;background:var(--amber);color:var(--ink);font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px}
+.pill{margin-left:auto;background:var(--blue);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px}
 .pill:empty,.pill[data-n="0"]{display:none}
 .side__foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px;border-top:1px solid rgba(255,255,255,.08)}
 .side__foot b{display:block;color:#fff;font-size:13px}

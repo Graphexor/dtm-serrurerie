@@ -16,8 +16,7 @@ if ($t <= 0 || (int)(microtime(true) * 1000) - $t < 3000) json_out(['ok' => fals
 // Anti-spam : 5 demandes par heure et par visiteur
 if (too_many('devis', 5, 3600)) json_out(['ok' => false, 'erreur' => 'Trop de demandes envoyées. Appelez-nous directement au 07 78 93 98 45.'], 429);
 
-$SERVICES = ['Ouverture de porte', 'Changement de serrure / cylindre', 'Pose de verrou / serrure multipoints',
-    'Remplacement de porte', 'Vitrerie / vitrine', 'Ferme-porte (groom)', 'Boîte aux lettres / cave', 'Autre'];
+$SERVICES = require __DIR__ . '/../app/services.php';
 $DELAIS = ['Urgent', 'Cette semaine', 'Pas pressé'];
 
 $d = [

@@ -160,4 +160,106 @@ return [
     'voisines' => ['paris-18', 'pantin', 'saint-denis', 'la-courneuve'],
 ],
 
+'montreuil' => [
+    'nom' => 'Montreuil', 'cp' => '93100', 'dep' => 'Seine-Saint-Denis',
+    'accroche' => "Du Bas-Montreuil aux Murs à pêches, nous venons d'Aubervilliers pour ouvrir, réparer ou sécuriser votre porte, de jour comme de nuit.",
+    'texte' => [
+        "Montreuil mélange maisons de ville, anciens ateliers transformés en lofts, immeubles des années 1970 et résidences neuves. Les portes y sont donc très différentes : porte de pavillon avec serrure en applique, porte d'atelier vitrée, porte palière blindée. Nous adaptons la méthode à chacune.",
+        "Beaucoup d'habitants nous appellent aussi pour des travaux sans urgence : remplacer une vieille serrure par une serrure 3 points, poser un verrou, changer une porte intérieure ou un vitrage de fenêtre en bois.",
+    ],
+    'secteurs' => ['Bas-Montreuil', 'Croix-de-Chavaux', 'Centre – Mairie', 'La Boissière', 'Murs à pêches', 'Montreau', 'Ruffins', 'Villiers – Barbusse'],
+    'faq' => [
+        ["Combien de temps pour qu'un serrurier arrive à Montreuil ?", "Comptez en général 30 à 45 minutes depuis Aubervilliers, selon l'heure et la circulation sur l'A86 ou le périphérique. Le délai exact vous est donné au téléphone avant le départ."],
+        ["Intervenez-vous sur les portes d'atelier et de loft ?", "Oui : serrures de grandes portes vitrées, verrous, cylindres et remplacement de vitrage."],
+        ["Pouvez-vous remplacer une porte intérieure dans une maison ?", "Oui. Nous prenons les mesures, posons la porte, l'ajustons et installons la poignée."],
+    ],
+    'photos' => ['pose-porte-interieure-menuiserie', 'pose-verrou-haute-securite', 'fenetre-bois-double-vitrage-pose'],
+    'voisines' => ['bondy', 'pantin', 'bobigny', 'paris-19'],
+],
+
+'bondy' => [
+    'nom' => 'Bondy', 'cp' => '93140', 'dep' => 'Seine-Saint-Denis',
+    'accroche' => "Le long du canal de l'Ourcq, nous intervenons à Bondy pour une porte claquée, une serrure à changer ou une vitre cassée.",
+    'texte' => [
+        "À Bondy, une grande partie des logements sont des pavillons et des petites copropriétés. Une porte de pavillon a souvent plusieurs points de fermeture et un verrou : nous savons les ouvrir proprement et les remplacer quand ils sont usés.",
+        "Pour les copropriétés et les commerces du centre-ville, nous remplaçons les ferme-portes de hall, les serrures de local et les vitrages de porte d'entrée.",
+    ],
+    'secteurs' => ['Centre-ville', 'Bondy Nord', 'Bondy Sud', 'Saule-Blanc', 'Pont-de-Bondy', "Abords du canal de l'Ourcq"],
+    'faq' => [
+        ["En combien de temps arrivez-vous à Bondy ?", "Comptez en général 25 à 40 minutes depuis Aubervilliers selon la circulation. Nous vous donnons un délai précis au téléphone."],
+        ["Ma porte de pavillon ne ferme plus à clé, que faire ?", "Souvent, la porte a bougé et la serrure force. Nous réglons la porte et la gâche, ou remplaçons la serrure si elle est usée."],
+        ["Changez-vous les serrures de portail ?", "Oui, les serrures et cylindres de portail et de portillon."],
+    ],
+    'photos' => ['porte-entree-serrure-verrou-pose', 'remplacement-cylindre-europeen-porte', 'ferme-porte-hall-immeuble-remplace'],
+    'voisines' => ['montreuil', 'bobigny', 'drancy', 'pantin'],
+],
+
+'paris-17' => [
+    'nom' => 'Paris 17e', 'cp' => '75017', 'dep' => 'Paris', 'nom_long' => 'Paris 17e arrondissement',
+    'accroche' => "Des Batignolles aux Ternes, nous intervenons dans tout le 17e pour l'ouverture de porte, la serrurerie et la menuiserie.",
+    'texte' => [
+        "Le 17e compte beaucoup d'immeubles haussmanniens, avec de lourdes portes palières en bois, des portes de service et des serrures anciennes. Nous ouvrons sans abîmer les boiseries et proposons, si besoin, une serrure 3 points discrète qui respecte le style de la porte.",
+        "Dans le nouveau quartier Clichy-Batignolles, les résidences récentes sont équipées de portes blindées et de cylindres sur carte de propriété : nous commandons les cylindres et clés adaptés.",
+    ],
+    'secteurs' => ['Batignolles', 'Épinettes', 'Clichy-Batignolles', 'Ternes', 'Plaine-Monceau', 'Porte de Clichy', 'Porte Maillot', 'Wagram'],
+    'faq' => [
+        ["En combien de temps arrivez-vous dans le 17e ?", "Comptez en général 25 à 45 minutes depuis Aubervilliers par le périphérique, selon l'heure. Le délai vous est confirmé au téléphone."],
+        ["Pouvez-vous faire refaire des clés sur carte de propriété ?", "Oui, avec la carte et une pièce d'identité. Nous commandons les clés ou un nouveau cylindre auprès du fabricant."],
+        ["Intervenez-vous sur les portes haussmanniennes ?", "Oui : ouverture, serrure 3 points, réglage de la porte et remplacement de quincaillerie, en respectant les boiseries."],
+    ],
+    'photos' => ['installation-serrure-cylindre-laiton', 'remplacement-porte-chambre-menuisier', 'pose-verrou-haute-securite'],
+    'voisines' => ['paris-18', 'saint-ouen', 'hauts-de-seine', 'paris-10'],
+],
+
+'paris-10' => [
+    'nom' => 'Paris 10e', 'cp' => '75010', 'dep' => 'Paris', 'nom_long' => 'Paris 10e arrondissement',
+    'accroche' => "Entre la gare du Nord, la gare de l'Est et le canal Saint-Martin, nous dépannons logements, commerces et bureaux 24h/24.",
+    'texte' => [
+        "Le 10e est un arrondissement très commerçant : boutiques du faubourg Saint-Denis, restaurants du canal, hôtels près des gares. Une vitrine cassée ou un rideau de serrure bloqué ne peut pas attendre : nous mettons le local en sécurité puis remplaçons le vitrage ou la serrure.",
+        "Côté logements, les immeubles anciens ont souvent des portes palières fatiguées. Nous remplaçons cylindres et serrures, et posons des verrous pour renforcer les portes d'entrée.",
+    ],
+    'secteurs' => ['Gare du Nord', "Gare de l'Est", 'Canal Saint-Martin', 'Faubourg Saint-Denis', "Château-d'Eau", 'Porte Saint-Denis', 'Hôpital Saint-Louis', 'Louis-Blanc'],
+    'faq' => [
+        ["Mon commerce a été cambriolé, que faites-vous ?", "Nous venons mettre la porte ou la vitrine en sécurité, puis nous remplaçons la serrure ou le vitrage. Vous recevez une facture détaillée pour votre assurance."],
+        ["En combien de temps arrivez-vous dans le 10e ?", "Comptez en général 20 à 40 minutes depuis Aubervilliers selon la circulation. Nous vous donnons le délai au téléphone."],
+        ["Remplacez-vous les vitrines de restaurant et de boutique ?", "Oui, avec un vitrage feuilleté adapté aux vitrines de commerce."],
+    ],
+    'photos' => ['vitrine-cassee-commerce-ile-de-france', 'remplacement-vitrine-magasin-aubervilliers', 'remplacement-cylindre-porte-aubervilliers'],
+    'voisines' => ['paris-18', 'paris-19', 'paris-17', 'pantin'],
+],
+
+'hauts-de-seine' => [
+    'nom' => 'Hauts-de-Seine', 'cp' => '92', 'dep' => 'Hauts-de-Seine', 'prep' => 'dans les Hauts-de-Seine', 'type' => 'AdministrativeArea',
+    'accroche' => "Asnières, Clichy, Gennevilliers, Colombes, Levallois… nous intervenons dans les Hauts-de-Seine pour la serrurerie, la vitrerie et la menuiserie.",
+    'texte' => [
+        "Depuis Aubervilliers, le nord des Hauts-de-Seine est vite accessible par l'A86 et le périphérique. Nous y intervenons en urgence pour une porte claquée ou une serrure forcée, et sur rendez-vous pour vos travaux : changement de serrure, pose de verrou, remplacement de porte ou de vitrage.",
+        "Nous travaillons aussi pour les entreprises et les commerces : serrures de bureaux, ferme-portes, vitrines et portes de locaux techniques, avec devis et facture au nom de la société.",
+    ],
+    'secteurs' => ['Gennevilliers', 'Asnières-sur-Seine', 'Clichy', 'Levallois-Perret', 'Colombes', 'Bois-Colombes', 'Courbevoie', 'Nanterre'],
+    'faq' => [
+        ["Venez-vous dans tout le 92 ?", "Oui. Le nord du département (Gennevilliers, Asnières, Clichy, Colombes) est le plus rapide à rejoindre depuis Aubervilliers ; pour le sud, le délai vous est annoncé au téléphone."],
+        ["Le déplacement coûte-t-il plus cher dans le 92 ?", "Le prix complet, déplacement compris, vous est annoncé avant que nous partions. Pas de surprise à l'arrivée."],
+        ["Faites-vous des installations sur rendez-vous ?", "Oui : serrures 3 points, verrous, cylindres haute sécurité, portes et fenêtres, à la date qui vous convient."],
+    ],
+    'photos' => ['pose-poignee-serrure-porte-entree', 'fenetre-bois-double-vitrage-pose', 'installation-ferme-porte-groom-neuf'],
+    'voisines' => ['saint-ouen', 'paris-17', 'saint-denis', 'val-d-oise'],
+],
+
+'val-d-oise' => [
+    'nom' => "Val-d'Oise", 'cp' => '95', 'dep' => "Val-d'Oise", 'prep' => "dans le Val-d'Oise", 'type' => 'AdministrativeArea',
+    'accroche' => "Sarcelles, Garges-lès-Gonesse, Argenteuil, Gonesse… nous intervenons dans le Val-d'Oise pour vos portes, serrures et vitrages.",
+    'texte' => [
+        "Le sud-est du Val-d'Oise est à peu de distance d'Aubervilliers par l'A1 et l'A3. Nous y dépannons les particuliers 24h/24 : porte claquée, clé cassée dans la serrure, serrure forcée après une tentative d'effraction.",
+        "Pavillons, copropriétés et commerces : nous installons aussi des serrures multipoints, des verrous et des ferme-portes, et nous remplaçons portes intérieures et vitrages sur rendez-vous.",
+    ],
+    'secteurs' => ['Sarcelles', 'Garges-lès-Gonesse', 'Gonesse', 'Villiers-le-Bel', 'Argenteuil', 'Saint-Gratien', 'Ermont', 'Goussainville'],
+    'faq' => [
+        ["En combien de temps arrivez-vous dans le Val-d'Oise ?", "Cela dépend de la ville et de l'heure. Sarcelles ou Garges sont rapides à rejoindre par l'A1 ; pour les villes plus éloignées, le délai vous est annoncé au téléphone."],
+        ["Changez-vous les serrures de pavillon et de portail ?", "Oui : serrures de porte d'entrée, de garage, de portail et de portillon."],
+        ["Fournissez-vous une facture pour l'assurance ?", "Oui, une facture détaillée est remise après chaque intervention."],
+    ],
+    'photos' => ['changement-porte-entree-appartement', 'pose-verrou-haute-securite', 'extraction-cylindre-bloque'],
+    'voisines' => ['saint-denis', 'le-bourget', 'hauts-de-seine', 'la-courneuve'],
+],
+
 ];

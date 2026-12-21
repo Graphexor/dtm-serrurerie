@@ -37,7 +37,7 @@ cp "$ROOT/dev/preview/demo-api.js" "$OUT/admin/demo-api.js"
 
 # --- Chemins, noindex, formulaire ---
 find "$OUT" -name '*.html' -print0 | while IFS= read -r -d '' f; do
-  sed -i -E "s#(href|src|action)=\"/([^/\"])#\1=\"/$REPO/\2#g; s#(href|src|action)=\"/\"#\1=\"/$REPO/\"#g" "$f"
+  sed -i -E "s#(href|src|action|poster)=\"/([^/\"])#\1=\"/$REPO/\2#g; s#(href|src|action|poster)=\"/\"#\1=\"/$REPO/\"#g" "$f"
   sed -i 's#<head>#<head>\n<meta name="robots" content="noindex, nofollow">#' "$f"
 done
 sed -i "s#fetch('/api/devis.php', { method: 'POST', body: data })#Promise.resolve({ json: function () { return { ok: false, erreur: 'Version de démonstration : le formulaire sera actif sur le site final.' }; } })#" "$OUT/assets/js/main.js"

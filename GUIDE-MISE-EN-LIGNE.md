@@ -4,8 +4,8 @@ Le dossier **`site/`** contient tout le site. Les dossiers `dev/` et `.claude/` 
 
 ```
 site/
-├── index.html               page d'accueil (référencement, formulaire de devis)
-├── serrurier-<ville>/       9 pages ville (générées, voir § 8)
+├── index.html               page d'accueil (générée, voir § 8)
+├── serrurier-<ville>/       15 pages ville / département (générées, voir § 8)
 ├── mentions-legales/        pages légales (générées, voir § 8)
 ├── confidentialite/
 ├── .htaccess                HTTPS forcé, www, sécurité, compression, cache
@@ -15,7 +15,7 @@ site/
 ├── app/                     PRIVÉ : code PHP, configuration, base de données
 │   ├── config.example.php   modèle de configuration
 │   └── data/                base SQLite, cache, (clé Google)
-└── assets/                  CSS, JS, images, logo
+└── assets/                  CSS, JS, images, vidéos, logo
 ```
 
 ---
@@ -30,8 +30,8 @@ site/
 
 L'adresse `www.dtm-serrurerie.fr` est provisoire. Une fois le vrai domaine acheté :
 
-1. Dans `dev/build-pages.php`, changez la constante `SITE`, puis régénérez les pages (§ 8). Cela met à jour les pages ville, les pages légales et `sitemap.xml`.
-2. Remplacez aussi l'adresse dans `site/index.html` (balises `canonical`, `og:` et données structurées), `site/robots.txt` et `app/config.php` (`site_url`).
+1. Dans `dev/build-pages.php`, changez la constante `SITE`, puis régénérez les pages (§ 8). Cela met à jour l'accueil, les pages ville, les pages légales et `sitemap.xml`.
+2. Remplacez aussi l'adresse dans `site/robots.txt` et `app/config.php` (`site_url`).
 
 ## 3. Envoyer les fichiers
 
@@ -81,12 +81,15 @@ Tant que cette étape n'est pas faite, le tableau de bord affiche des **données
 
 Les chiffres sont gardés en cache 1 heure. Si Google refuse l'accès, le tableau de bord affiche le message d'erreur de Google.
 
-## 8. Pages ville et pages légales (générateur)
+## 8. Générateur de pages (accueil, villes, pages légales)
 
-Les 9 pages ville, les 2 pages légales et `sitemap.xml` sont **générées** à partir de deux fichiers :
+**Toutes** les pages publiques sont **générées** : l'accueil, les 15 pages ville / département, les 2 pages légales et `sitemap.xml`. Ne modifiez pas les fichiers `.html` à la main : ils seraient écrasés à la génération suivante.
 
+- `dev/build-pages.php` : la mise en page commune, le contenu de l'accueil (prestations de dépannage, menuiserie et installation, réalisations, vidéos, FAQ) et le texte des pages légales.
 - `dev/villes.php` : le contenu de chaque ville (texte, quartiers, FAQ, photos, villes voisines). Pour **ajouter une ville**, copiez un bloc existant, changez le `slug` et **réécrivez vraiment le texte** : Google pénalise les pages copiées-collées.
-- `dev/build-pages.php` : la mise en page commune et le texte des pages légales.
+- `site/app/services.php` : la liste des types d'intervention du formulaire de devis (utilisée à la fois par les pages et par le serveur).
+
+Le générateur vérifie aussi que chaque titre fait 60 caractères au plus et chaque meta description entre 110 et 155 : il affiche un avertissement sinon.
 
 Après une modification, régénérez :
 
@@ -100,7 +103,7 @@ php -c dev/php.ini dev/build-pages.php
 
 1. **Fiche Google Business Profile.** C'est le plus important pour « serrurier Aubervilliers » (le bloc avec la carte). Il faut une adresse réelle, les horaires, des photos, la catégorie « Serrurier » et le lien vers le site.
 2. **Avis clients Google.** Demandez un avis après chaque intervention.
-3. **Pages ville** : déjà faites pour 9 villes. On peut en ajouter (§ 8), toujours avec un texte différent.
+3. **Pages ville** : déjà faites pour 15 villes et départements. On peut en ajouter (§ 8), toujours avec un texte différent.
 4. **Nom, adresse et téléphone identiques partout** : site, fiche Google, annuaires (PagesJaunes, Hoodspot, etc.).
 5. **Search Console** : envoyez le `sitemap.xml` dès la mise en ligne (§ 7).
 

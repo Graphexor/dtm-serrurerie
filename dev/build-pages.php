@@ -1,11 +1,13 @@
 <?php
 /*
- * Génère les pages statiques du site :
- *   - une page par ville  (site/serrurier-<ville>/index.html)
- *   - mentions légales et politique de confidentialité
+ * Génère TOUTES les pages publiques du site :
+ *   - la page d'accueil               (site/index.html)
+ *   - une page par ville / département (site/serrurier-<ville>/index.html)
+ *   - mentions légales et confidentialité
  *   - sitemap.xml
  * Utilisation (depuis le dossier du projet) :  php -c dev/php.ini dev/build-pages.php
  * Pages statiques = chargement très rapide, idéal pour le référencement.
+ * Le script vérifie aussi la longueur des titres (≤ 60) et des meta descriptions (≤ 155).
  */
 declare(strict_types=1);
 
@@ -13,12 +15,15 @@ const SITE  = 'https://www.dtm-serrurerie.fr';   // à remplacer par le vrai dom
 const TEL   = '07 78 93 98 45';
 const TEL_I = '+33778939845';
 const MAIL  = 'depannetoutmultiservices@gmail.com';
-const VER   = '8';                               // version des fichiers CSS/JS (cache)
+const VER   = '9';                               // version des fichiers CSS/JS (cache)
 
-$OUT    = __DIR__ . '/../site';
-$VILLES = require __DIR__ . '/villes.php';
-$TODAY  = date('Y-m-d');
+$OUT      = __DIR__ . '/../site';
+$VILLES   = require __DIR__ . '/villes.php';
+$SERV_OPT = require __DIR__ . '/../site/app/services.php';
+$TODAY    = date('Y-m-d');
+$WARN     = [];
 
+/* Légende de chaque photo (le nom du fichier décrit déjà l'image, pour Google Images) */
 $PHOTOS = [
     'remplacement-cylindre-porte-aubervilliers' => 'Cylindre de serrure sur porte d\'entrée en bois',
     'remplacement-vitrage-porte-interieure'     => 'Porte vitrée déposée pour remplacement du vitrage',
@@ -30,6 +35,18 @@ $PHOTOS = [
     'installation-serrure-cylindre-laiton'      => 'Cylindre de serrure en laiton posé sur porte',
     'ancien-groom-a-remplacer'                  => 'Ancien ferme-porte usé avant remplacement',
     'porte-entree-serrure-verrou-pose'          => 'Porte d\'entrée avec verrou et poignée posés',
+    'changement-porte-entree-appartement'       => 'Porte d\'appartement remplacée et ajustée',
+    'pose-porte-interieure-menuiserie'          => 'Porte intérieure neuve posée avec son huisserie',
+    'remplacement-porte-chambre-menuisier'      => 'Remplacement d\'une porte de chambre',
+    'fenetre-bois-double-vitrage-pose'          => 'Fenêtre en bois avec vitrage neuf',
+    'ferme-porte-hall-immeuble-remplace'        => 'Ferme-porte de hall d\'immeuble remplacé',
+    'remplacement-cylindre-europeen-porte'      => 'Cylindre européen neuf sur porte palière',
+    'extraction-cylindre-bloque'                => 'Cylindre bloqué extrait de la serrure',
+    'ouverture-boite-aux-lettres-serrure'       => 'Ouverture et changement de serrure de boîte aux lettres',
+    'pose-poignee-serrure-porte-entree'         => 'Pose de la serrure et de la poignée d\'une porte d\'entrée',
+    'porte-paliere-serrure-neuve'               => 'Porte palière avec serrure et poignée neuves',
+    'baie-vitree-cassee-remplacement'           => 'Baie vitrée fissurée avant remplacement du vitrage',
+    'ouverture-porte-claquee-sans-casse'        => 'Ouverture d\'une porte claquée sans casse',
 ];
 
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
@@ -38,17 +55,45 @@ function jsonld(array $d): string {
 }
 function nw(string $s): string { return "<span class=\"nw\">" . h($s) . "</span>"; }
 function villeNom(array $v): string { return $v['nom_long'] ?? $v['nom']; }
-function prep(array $v): string {   // "à Saint-Denis", "au Bourget", "à Paris 18e"
+function prep(array $v): string {   // "à Saint-Denis", "au Bourget", "dans les Hauts-de-Seine"
+    if (isset($v['prep'])) return $v['prep'];
     return str_starts_with($v['nom'], 'Le ') ? 'au ' . substr($v['nom'], 3) : 'à ' . $v['nom'];
+}
+/** "de Saint-Denis", "du Bourget", "des Hauts-de-Seine", "du Val-d'Oise" */
+function autour(array $v): string {
+    $a = prep($v);
+    foreach (['dans les ' => 'des ', 'dans le ' => 'du ', 'au ' => 'du ', 'à ' => 'de '] as $from => $to)
+        if (str_starts_with($a, $from)) return $to . substr($a, strlen($from));
+    return 'de ' . $v['nom'];
+}
+/** <img> avec largeur/hauteur réelles (évite les sauts de mise en page). */
+function img(string $name, string $alt, string $attrs = 'loading="lazy"'): string {
+    global $OUT;
+    $f = $OUT . '/assets/img/' . $name . '.webp';
+    if (!is_file($f)) throw new RuntimeException("Photo introuvable : $name");
+    [$w, $hgt] = getimagesize($f);
+    return '<img src="/assets/img/' . $name . '.webp" alt="' . h($alt) . '" width="' . $w . '" height="' . $hgt . '" ' . $attrs . '>';
+}
+/** Vérifie les longueurs recommandées pour Google. */
+function checkSeo(string $path, string $title, string $desc): void {
+    global $WARN;
+    $t = mb_strlen($title); $d = mb_strlen($desc);
+    if ($t > 60) $WARN[] = "$path : titre de $t caractères (max 60)";
+    if ($d > 155 || $d < 110) $WARN[] = "$path : description de $d caractères (idéal 110 à 155)";
 }
 
 const PHONE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>';
 
 /* ---------- Gabarit commun ---------- */
 function page(array $p): string {
+    checkSeo($p['path'], $p['title'], $p['desc']);
     $robots = $p['robots'] ?? 'index, follow, max-image-preview:large';
     $ld = implode("\n", array_map('jsonld', $p['ld'] ?? []));
     $canon = SITE . $p['path'];
+    $home = $p['path'] === '/';
+    $pre = $home ? '' : '/';                            // ancres de l'accueil depuis les autres pages
+    $devis = !empty($p['form']) ? '#devis' : '/#devis';
+    $ogImg = $p['og'] ?? 'porte-entree-serrure-verrou-pose';
     return '<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -58,18 +103,21 @@ function page(array $p): string {
 <meta name="description" content="' . h($p['desc']) . '">
 <link rel="canonical" href="' . h($canon) . '">
 <meta name="robots" content="' . $robots . '">
-<meta property="og:type" content="website">
+' . ($p['head'] ?? '') . '<meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="DTM Multiservices">
 <meta property="og:title" content="' . h($p['title']) . '">
 <meta property="og:description" content="' . h($p['desc']) . '">
 <meta property="og:url" content="' . h($canon) . '">
-<meta property="og:image" content="' . SITE . '/assets/img/porte-entree-serrure-verrou-pose.webp">
-<meta name="theme-color" content="#0E1433">
+<meta property="og:image" content="' . SITE . '/assets/img/' . $ogImg . '.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#101640">
 <link rel="icon" type="image/png" href="/assets/img/logo-dtm.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css?v=' . VER . '">
+<!-- Google Analytics : chargé seulement après accord du visiteur (voir assets/js/main.js) -->
 ' . $ld . '
 </head>
 <body>
@@ -84,7 +132,7 @@ function page(array $p): string {
   <div class="wrap header__in">
     <a href="/" class="brand" aria-label="DTM Multiservices – accueil"><img src="/assets/img/logo-dtm-blanc.png" alt="Logo DTM Multiservices, serrurier à Aubervilliers" width="150" height="71"></a>
     <nav class="nav" aria-label="Navigation principale">
-      <a href="/#services">Services</a><a href="/#realisations">Réalisations</a><a href="/#zones">Zones d\'intervention</a><a href="/#faq">FAQ</a><a href="#devis">Devis</a>
+      <a href="' . $pre . '#depannage">Dépannage</a><a href="' . $pre . '#menuiserie">Menuiserie</a><a href="' . $pre . '#installation">Installation</a><a href="' . $pre . '#realisations">Réalisations</a><a href="' . $pre . '#zones">Zones</a><a href="' . $pre . '#faq">FAQ</a><a href="' . $devis . '">Devis</a>
     </nav>
     <a class="btn btn--call" href="tel:' . TEL_I . '" data-track="tel_header">' . PHONE_SVG . TEL . '</a>
   </div>
@@ -103,34 +151,31 @@ function page(array $p): string {
 function footer(): string {
     global $VILLES;
     $links = '';
-    foreach ($VILLES as $slug => $v) $links .= '<a href="/serrurier-' . $slug . '/">Serrurier ' . h($v['nom']) . '</a><br>';
+    foreach ($VILLES as $slug => $v) $links .= '<a href="/serrurier-' . $slug . '/">Serrurier ' . h($v['nom']) . '</a>';
     return '<footer class="footer">
   <div class="wrap footer__in">
     <div>
       <img src="/assets/img/logo-dtm-blanc.png" alt="DTM Multiservices" width="140" height="67" loading="lazy">
-      <p>Serrurier, vitrier et dépannage multiservices à Aubervilliers et en Île-de-France.</p>
+      <p>Serrurier, vitrier et menuisier à Aubervilliers et en Île-de-France. Dépannage 24h/24, installation sur rendez-vous.</p>
+      <p class="footer__contact"><a href="tel:' . TEL_I . '">' . TEL . '</a><br><a href="mailto:' . MAIL . '">' . MAIL . '</a><br>Aubervilliers (93300)</p>
     </div>
-    <div>
-      <h4>Contact</h4>
-      <p><a href="tel:' . TEL_I . '">' . TEL . '</a><br><a href="mailto:' . MAIL . '">' . MAIL . '</a><br>Aubervilliers (93300)</p>
-    </div>
-    <div>
-      <h4>Villes</h4>
-      <p><a href="/">Serrurier Aubervilliers</a><br>' . $links . '</p>
+    <div class="footer__villes">
+      <h4>Zones d\'intervention</h4>
+      <p><a href="/">Serrurier Aubervilliers</a>' . $links . '</p>
     </div>
     <div>
       <h4>Infos</h4>
       <p><a href="/mentions-legales/">Mentions légales</a><br><a href="/confidentialite/">Confidentialité</a><br><a href="#" data-cookies>Gérer les cookies</a><br><a href="/admin/" rel="nofollow">Espace artisan</a></p>
     </div>
   </div>
-  <p class="footer__legal wrap">© ' . date('Y') . ' DTM Multiservices · Serrurier Aubervilliers et Île-de-France</p>
+  <p class="footer__legal wrap">© ' . date('Y') . ' DTM Multiservices · Serrurier, vitrier et menuisier · Aubervilliers et Île-de-France</p>
 </footer>';
 }
 
 function devisForm(string $ville = ''): string {
+    global $SERV_OPT;
     $opts = '';
-    foreach (['Ouverture de porte', 'Changement de serrure / cylindre', 'Pose de verrou / serrure multipoints', 'Remplacement de porte',
-              'Vitrerie / vitrine', 'Ferme-porte (groom)', 'Boîte aux lettres / cave', 'Autre'] as $o) $opts .= '<option>' . h($o) . '</option>';
+    foreach ($SERV_OPT as $o) $opts .= '<option>' . h($o) . '</option>';
     return '<form class="form" id="form-devis" action="/api/devis.php" method="post" novalidate>
       <input type="hidden" name="t" value="0">
       <div class="hp" aria-hidden="true"><label>Site web<input name="site_web" tabindex="-1" autocomplete="off"></label></div>
@@ -151,48 +196,329 @@ function devisForm(string $ville = ''): string {
       </fieldset>
       <label>Votre message<textarea name="message" rows="4" placeholder="Ex. : porte d\'entrée en bois, serrure 3 points qui bloque…"></textarea></label>
       <label class="check"><input type="checkbox" name="rgpd" value="1" required> J\'accepte que mes données soient utilisées uniquement pour traiter ma demande de devis (<a href="/confidentialite/">en savoir plus</a>).</label>
-      <button class="btn btn--amber btn--lg btn--block" type="submit">Envoyer ma demande de devis</button>
+      <button class="btn btn--primary btn--lg btn--block" type="submit">Recevoir mon devis offert</button>
       <p class="form__ok" role="status" hidden>Merci ! Votre demande est bien reçue. Nous vous rappelons très vite.</p>
       <p class="form__ko" role="alert" hidden></p>
     </form>';
 }
 
-/* ---------- Pages ville ---------- */
+function devisSection(string $titre, string $ville = '', string $track = ''): string {
+    return '<section class="section" id="devis">
+  <div class="wrap devis">
+    <div class="devis__intro">
+      <p class="eyebrow eyebrow--dark">Devis offert</p>
+      <h2>' . $titre . '</h2>
+      <p>Décrivez votre besoin : nous vous rappelons avec un prix clair, offert et sans engagement. Pour une urgence (porte claquée, effraction), appelez directement, c\'est le plus rapide.</p>
+      <a class="call-card" href="tel:' . TEL_I . '" data-track="tel_devis' . $track . '"><span>Urgence</span><b>' . TEL . '</b><small>24h/24 · 7j/7</small></a>
+      <p class="devis__mail">Ou par e-mail : <a href="mailto:' . MAIL . '">' . MAIL . '</a></p>
+    </div>
+    ' . devisForm($ville) . '
+  </div>
+</section>';
+}
+
+function faqHtml(array $faq, string $titre, string $class = ''): string {
+    $items = '';
+    foreach ($faq as $i => $q) $items .= '<details' . ($i === 0 ? ' open' : '') . '><summary>' . h($q[0]) . '</summary><p>' . h($q[1]) . '</p></details>';
+    return '<section class="section section--soft" id="faq">
+  <div class="wrap faq ' . $class . '">
+    <header class="section__head"><p class="eyebrow eyebrow--dark">Questions fréquentes</p><h2>' . $titre . '</h2></header>
+    <div class="faq__list">' . $items . '</div>
+  </div>
+</section>';
+}
+function faqLd(array $faq): array {
+    return ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn($q) =>
+        ['@type' => 'Question', 'name' => $q[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q[1]]], $faq)];
+}
+
+/** Carte prestation avec photo. $p = [photo, titre, texte, tag?] ; photo null = carte texte. */
+function pcard(array $p): string {
+    global $PHOTOS;
+    [$photo, $titre, $texte] = $p;
+    $tag = isset($p[3]) ? '<span class="tag">' . h($p[3]) . '</span>' : '';
+    if ($photo === null) {
+        return '<article class="pcard pcard--text"><div class="pcard__b">' . $tag . '<h3>' . h($titre) . '</h3><p>' . h($texte) . '</p>'
+             . '<a class="pcard__link" href="#devis">Demander un devis offert →</a></div></article>';
+    }
+    return '<article class="pcard"><div class="pcard__img">' . img($photo, $PHOTOS[$photo]) . $tag . '</div>'
+         . '<div class="pcard__b"><h3>' . h($titre) . '</h3><p>' . h($texte) . '</p></div></article>';
+}
+
+$sitemap = [];
+
+/* =====================================================================
+   PAGE D'ACCUEIL
+   ===================================================================== */
+$DEPANNAGE = [
+    ['ouverture-porte-claquee-sans-casse', 'Ouverture de porte claquée ou fermée', 'Clés oubliées à l\'intérieur, perdues ou volées : ouverture fine sans casse dans la grande majorité des cas, de jour comme de nuit.', 'Urgence 24h/24'],
+    ['extraction-cylindre-bloque', 'Clé cassée, serrure bloquée', 'Extraction du morceau de clé, déblocage de la serrure, remplacement du cylindre sur place s\'il est abîmé.'],
+    ['remplacement-vitrine-magasin-aubervilliers', 'Mise en sécurité après effraction', 'Porte forcée ou vitrine brisée : on sécurise tout de suite pour que vous puissiez fermer, puis on répare.', 'Cambriolage'],
+    ['remplacement-cylindre-europeen-porte', 'Changement de cylindre', 'Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.'],
+    ['baie-vitree-cassee-remplacement', 'Vitre, baie vitrée, vitrine cassée', 'Mise en sécurité immédiate puis remplacement du vitrage : simple, double vitrage, feuilleté pour les commerces.'],
+    ['porte-paliere-serrure-neuve', 'Serrure qui force ou porte qui ne ferme plus', 'Gâche décalée, porte qui a bougé, serrure usée : réglage ou remplacement pour refermer à clé sans forcer.'],
+    ['ancien-groom-a-remplacer', 'Ferme-porte (groom) cassé', 'Porte de hall qui claque ou reste ouverte : remplacement et réglage du ferme-porte pour les immeubles et commerces.'],
+    ['ouverture-boite-aux-lettres-serrure', 'Boîte aux lettres, cave et box', 'Ouverture et changement de serrure de boîte aux lettres, ouverture de cave, de box ou de local technique.'],
+];
+$MENUISERIE = [
+    ['changement-porte-entree-appartement', 'Remplacement de porte d\'entrée', 'Porte d\'appartement ou de pavillon abîmée, trop faible ou forcée : dépose, pose de la nouvelle porte, ajustement et serrure.'],
+    ['pose-porte-interieure-menuiserie', 'Pose de portes intérieures', 'Porte de chambre, de salle de bain ou de placard, bloc-porte complet avec huisserie : pose et finitions.'],
+    ['remplacement-porte-chambre-menuisier', 'Porte de chambre ou de salle de bain', 'Porte abîmée remplacée par une porte neuve aux bonnes dimensions, avec poignée et verrou de condamnation.'],
+    ['fenetre-bois-double-vitrage-pose', 'Fenêtres en bois et vitrages', 'Remplacement du vitrage, réparation et réglage des fenêtres en bois qui ferment mal.'],
+    ['remplacement-vitrage-porte-interieure', 'Portes vitrées', 'Changement du vitrage d\'une porte intérieure ou d\'une porte d\'immeuble, verre clair, dépoli ou feuilleté.'],
+    [null, 'Réparation, réglage et rabotage', 'Chambranle arraché après effraction, gâche fendue, porte qui frotte ou force sur la serrure : nous remettons la porte et son cadre en état, et changeons charnières et poignées.', 'Réparation'],
+];
+$INSTALL = [
+    ['pose-poignee-serrure-porte-entree', 'Serrure 3 points et multipoints', 'Pose d\'une serrure multipoints en applique ou à encastrer pour renforcer nettement votre porte d\'entrée.'],
+    ['pose-verrou-haute-securite', 'Verrou haute sécurité', 'Verrou en applique ou à cylindre, cornière anti-pince : une protection supplémentaire, sans changer la porte.'],
+    ['installation-serrure-cylindre-laiton', 'Cylindre haute sécurité et A2P', 'Cylindres anti-crochetage et anti-casse, clés protégées par carte de propriété, plusieurs serrures sur la même clé.'],
+    ['installation-ferme-porte-groom-neuf', 'Ferme-porte neuf', 'Pour les halls d\'immeuble, commerces et bureaux : fermeture douce et réglée à chaque passage.'],
+    ['porte-entree-serrure-verrou-pose', 'Porte d\'entrée équipée', 'Porte posée avec sa serrure, son verrou et sa poignée : une seule intervention pour tout sécuriser.'],
+    [null, 'Syndics, bailleurs et commerces', 'Parties communes et locaux pro : serrures de hall, de local vélos ou poubelles, boîtes aux lettres, ferme-portes. Devis et facture au nom de la copropriété ou de la société.', 'Professionnels'],
+];
+$GALERIE = [
+    ['remplacement-vitrine-magasin-aubervilliers', 'Vitrine de commerce · mise en sécurité', 'tall'],
+    ['changement-porte-entree-appartement', 'Porte d\'appartement · remplacement', ''],
+    ['installation-ferme-porte-groom-neuf', 'Ferme-porte neuf · hall d\'immeuble', ''],
+    ['pose-porte-interieure-menuiserie', 'Porte intérieure · pose', 'tall'],
+    ['pose-verrou-haute-securite', 'Verrou en applique · pose', ''],
+    ['fenetre-bois-double-vitrage-pose', 'Fenêtre bois · vitrage neuf', ''],
+    ['vitrine-cassee-commerce-ile-de-france', 'Vitrage feuilleté impacté · avant remplacement', 'wide'],
+    ['remplacement-cylindre-porte-aubervilliers', 'Cylindre · porte bois', ''],
+    ['remplacement-vitrage-porte-interieure', 'Porte vitrée · remplacement du vitrage', ''],
+    ['changement-vitrage-fenetre-bois', 'Fenêtre bois · changement de vitrage', ''],
+    ['installation-serrure-cylindre-laiton', 'Cylindre laiton · pose', ''],
+];
+$VIDEOS = [
+    ['remplacement-serrure-porte', 'Remplacement de serrure', 'Remplacement complet d\'une serrure de porte d\'appartement.'],
+    ['remplacement-cylindre', 'Remplacement de cylindre', 'Dépose et remplacement d\'un cylindre européen sur porte palière.'],
+    ['pose-serrure-porte-entree', 'Pose de serrure et poignée', 'Installation d\'une serrure et d\'une poignée sur porte d\'entrée.'],
+    ['remplacement-vitrage-baie-vitree', 'Remplacement de vitrage', 'Remplacement du vitrage fissuré d\'une baie vitrée.'],
+    ['ouverture-boite-aux-lettres', 'Boîte aux lettres', 'Ouverture d\'une boîte aux lettres et changement de sa serrure.'],
+    ['ouverture-cave-cylindre', 'Ouverture de cave', 'Ouverture d\'une porte de cave et extraction du cylindre bloqué.'],
+];
+$FAQ_HOME = [
+    ["Combien de temps pour qu'un serrurier arrive à Montreuil ?", "Depuis Aubervilliers, comptez en général 30 à 45 minutes pour Montreuil, selon l'heure et la circulation. Le délai exact vous est donné au téléphone avant le départ. À Aubervilliers, où nous sommes basés, nous sommes souvent sur place en 5 à 10 minutes."],
+    ["Le devis est-il payant ?", "Non, le devis est offert. Le prix vous est annoncé au téléphone avant le déplacement, puis confirmé par écrit sur place avant de commencer."],
+    ["Combien coûte une ouverture de porte ?", "Cela dépend de la porte (claquée ou fermée à clé, blindée ou non) et de l'heure. Le tarif vous est annoncé au téléphone avant que nous partions : vous décidez en connaissant le prix."],
+    ["Pouvez-vous ouvrir une porte claquée sans l'abîmer ?", "Oui, dans la grande majorité des cas. Une porte simplement claquée, non fermée à clé, s'ouvre sans casse avec des outils d'ouverture fine."],
+    ["Ma clé est cassée dans la serrure, que faire ?", "Ne forcez pas avec une autre clé. Nous extrayons le morceau de clé ; si le cylindre est abîmé, nous le remplaçons sur place."],
+    ["Que faire après un cambriolage ou une tentative d'effraction ?", "Portez plainte, puis appelez-nous : nous mettons votre porte ou votre vitrine en sécurité tout de suite, puis nous remplaçons la serrure, le cylindre ou le vitrage. Vous recevez une facture détaillée pour votre assurance."],
+    ["Faut-il changer toute la serrure ou seulement le cylindre ?", "Après une perte de clés ou un emménagement, changer le cylindre suffit le plus souvent. Si la serrure est forcée, usée ou très ancienne, mieux vaut la remplacer entièrement."],
+    ["Qu'est-ce qu'un cylindre ou une serrure A2P ?", "A2P est une certification qui garantit la résistance à l'effraction, avec une, deux ou trois étoiles selon le niveau. Certaines assurances l'exigent : nous vous conseillons le niveau adapté à votre porte."],
+    ["Intervenez-vous la nuit, le week-end et les jours fériés ?", "Oui, 24h/24 et 7j/7. Le tarif de nuit ou de jour férié vous est annoncé avant le déplacement."],
+    ["Faites-vous aussi de la menuiserie ?", "Oui : remplacement de portes d'entrée et intérieures, bloc-portes, réparation de chambranle après effraction, fenêtres en bois et vitrages, réglage des portes qui frottent."],
+    ["Peut-on vous appeler sans urgence, pour une installation ?", "Bien sûr. Serrure 3 points, verrou, cylindre haute sécurité, ferme-porte ou porte : nous venons à la date qui vous convient, après un devis offert."],
+    ["Remplacez-vous les vitrines de commerce ?", "Oui. Nous sécurisons d'abord la vitrine cassée pour que vous puissiez fermer le soir, puis nous posons un vitrage feuilleté aux bonnes dimensions."],
+    ["Travaillez-vous pour les syndics, bailleurs et entreprises ?", "Oui : portes de hall, ferme-portes, boîtes aux lettres, caves et locaux techniques, avec devis et facture au nom de la copropriété ou de la société."],
+    ["Quels moyens de paiement acceptez-vous ?", "Carte bancaire, espèces et virement. Une facture détaillée vous est remise après chaque intervention."],
+];
+
+$zones = '<li class="is-home"><a href="/">Aubervilliers <small>93300 · notre base</small></a></li>';
+foreach ($VILLES as $slug => $v) $zones .= '<li><a href="/serrurier-' . $slug . '/">' . h($v['nom']) . ' <small>' . h($v['cp']) . '</small></a></li>';
+
+$galerie = '';
+foreach ($GALERIE as [$ph, $cap, $mod]) {
+    $galerie .= '<figure class="g' . ($mod ? ' g--' . $mod : '') . '">' . img($ph, $PHOTOS[$ph]) . '<figcaption>' . h($cap) . '</figcaption></figure>';
+}
+$videos = '';
+foreach ($VIDEOS as [$v, $titre, $desc]) {
+    $videos .= '<figure class="vid"><video controls muted playsinline preload="none" poster="/assets/video/' . $v . '.webp" width="540" height="960" aria-label="' . h($desc) . '"><source src="/assets/video/' . $v . '.mp4" type="video/mp4"></video><figcaption>' . h($titre) . '</figcaption></figure>';
+}
+
+$homeBody = '
+<section class="hero">
+  <div class="hero__grid wrap">
+    <div class="hero__text">
+      <p class="eyebrow">Serrurier · Vitrier · Menuisier</p>
+      <h1>Serrurier à <span>Aubervilliers</span> et en <em class="nw">Île-de-France</em>, 24h/24</h1>
+      <p class="hero__lead">Porte claquée, serrure bloquée, vitrine cassée&nbsp;? Basés à Aubervilliers, nous sommes chez vous en quelques minutes, et rapidement partout en Île-de-France. Le prix vous est annoncé avant le déplacement.</p>
+      <div class="hero__ctas">
+        <a class="btn btn--primary btn--lg" href="tel:' . TEL_I . '" data-track="tel_hero">' . PHONE_SVG . 'Appeler maintenant</a>
+        <a class="btn btn--ghost btn--lg" href="#devis">Demander mon devis offert</a>
+      </div>
+      <ul class="hero__proof">
+        <li><b>5 min</b><span>à Aubervilliers, notre base</span></li>
+        <li><b>24h/24</b><span>nuits, week-ends, fériés</span></li>
+        <li><b>Offert</b><span>devis et prix annoncé avant</span></li>
+      </ul>
+    </div>
+    <div class="hero__visual" aria-hidden="true">
+      <figure class="ph ph--a">' . img('porte-entree-serrure-verrou-pose', '', 'fetchpriority="high"') . '</figure>
+      <figure class="ph ph--b">' . img('installation-serrure-cylindre-laiton', '') . '</figure>
+      <div class="badge-float">
+        <span class="badge-float__k">Intervention</span>
+        <span class="badge-float__v">Pose verrou + cylindre</span>
+        <span class="badge-float__s">Aubervilliers · 93300</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="strip" aria-label="Nos engagements">
+  <div class="wrap strip__in">
+    <div><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/></svg>Artisan local, assuré</div>
+    <div><svg viewBox="0 0 24 24"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm1 11.4 3.5 2.1-.8 1.3L11 13V6h2v6.4z"/></svg>Prix annoncé avant de venir</div>
+    <div><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 9h18"/></svg>CB, espèces, virement</div>
+    <div><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>Facture détaillée</div>
+  </div>
+</section>
+
+<section class="section" id="depannage">
+  <div class="wrap">
+    <header class="section__head section__head--split">
+      <div><p class="eyebrow eyebrow--dark">Dépannage 24h/24</p><h2>Dépannage serrurerie et vitrerie à Aubervilliers</h2></div>
+      <p>Une urgence&nbsp;? Nous intervenons jour et nuit pour les particuliers, les commerces, les syndics et les bailleurs, à Aubervilliers et dans toute l\'Île-de-France.</p>
+    </header>
+    <div class="pcards">' . implode('', array_map('pcard', $DEPANNAGE)) . '</div>
+    <div class="urgence">
+      <div><b>Porte claquée, clé perdue, effraction&nbsp;?</b><span>Ne forcez pas la serrure : appelez, on vous dit tout de suite quand on arrive et combien ça coûte.</span></div>
+      <a class="btn btn--primary btn--lg" href="tel:' . TEL_I . '" data-track="tel_urgence">' . PHONE_SVG . TEL . '</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--dark" id="methode">
+  <div class="wrap">
+    <header class="section__head section__head--light">
+      <p class="eyebrow">Comment ça se passe</p>
+      <h2>Un dépannage clair, sans mauvaise surprise</h2>
+    </header>
+    <ol class="steps">
+      <li><span>01</span><h3>Vous appelez</h3><p>On vous pose quelques questions et on vous annonce un prix avant de partir.</p></li>
+      <li><span>02</span><h3>On arrive vite</h3><p>Quelques minutes à Aubervilliers, et le délai annoncé au téléphone pour le reste de l\'Île-de-France.</p></li>
+      <li><span>03</span><h3>Devis validé</h3><p>Le devis écrit est validé avec vous sur place, avant tout travail.</p></li>
+      <li><span>04</span><h3>Travail garanti</h3><p>Intervention propre, facture détaillée et pièces garanties.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--soft" id="menuiserie">
+  <div class="wrap">
+    <header class="section__head section__head--split">
+      <div><p class="eyebrow eyebrow--dark">Menuiserie</p><h2>Menuisier à Aubervilliers : portes, fenêtres et vitrages</h2></div>
+      <p>Une serrure ne protège que si la porte tient. Nous remplaçons et réparons portes, cadres et fenêtres en bois, pour un travail complet, de la menuiserie à la serrure.</p>
+    </header>
+    <div class="pcards pcards--3">' . implode('', array_map('pcard', $MENUISERIE)) . '</div>
+  </div>
+</section>
+
+<section class="section" id="installation">
+  <div class="wrap">
+    <header class="section__head section__head--split">
+      <div><p class="eyebrow eyebrow--dark">Installation sur rendez-vous</p><h2>Installation et sécurisation, sans urgence</h2></div>
+      <p>Vous voulez mieux protéger votre logement, votre commerce ou votre immeuble&nbsp;? Nous venons à la date qui vous arrange, après un devis offert.</p>
+    </header>
+    <div class="pcards pcards--3">' . implode('', array_map('pcard', $INSTALL)) . '</div>
+  </div>
+</section>
+
+<section class="section section--dark" id="realisations">
+  <div class="wrap">
+    <header class="section__head section__head--light">
+      <p class="eyebrow">Réalisations</p>
+      <h2>Nos derniers chantiers en Île-de-France</h2>
+      <p>Photos et vidéos prises sur nos interventions réelles.</p>
+    </header>
+    <div class="gallery gallery--big">' . $galerie . '</div>
+    <h3 class="videos__title">En vidéo</h3>
+    <div class="videos">' . $videos . '</div>
+  </div>
+</section>
+
+<section class="section section--soft" id="zones">
+  <div class="wrap zones">
+    <div>
+      <p class="eyebrow eyebrow--dark">Zones d\'intervention</p>
+      <h2>Serrurier dans le 93, à Paris et dans toute l\'Île-de-France</h2>
+      <p>Basés à <strong>Aubervilliers (93300)</strong>, nous intervenons très rapidement dans les villes voisines de Seine-Saint-Denis et dans le nord de Paris, et nous nous déplaçons dans toute l\'Île-de-France. Choisissez votre ville&nbsp;:</p>
+      <a class="btn btn--navy" href="tel:' . TEL_I . '" data-track="tel_zones">Votre ville n\'est pas listée&nbsp;? Appelez</a>
+    </div>
+    <ul class="cities cities--links">' . $zones . '</ul>
+  </div>
+</section>
+
+' . devisSection('Décrivez votre besoin, on vous rappelle vite') . '
+
+' . faqHtml($FAQ_HOME, 'Vos questions sur le dépannage, la serrurerie et la menuiserie', 'faq--cols');
+
+$areas = [['@type' => 'City', 'name' => 'Aubervilliers']];
+foreach ($VILLES as $v) $areas[] = ['@type' => ($v['type'] ?? (str_starts_with($v['nom'], 'Paris') ? 'AdministrativeArea' : 'City')), 'name' => villeNom($v)];
+$areas[] = ['@type' => 'AdministrativeArea', 'name' => 'Île-de-France'];
+$offers = [];
+foreach (array_merge($DEPANNAGE, $MENUISERIE, $INSTALL) as $s) $offers[] = ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => $s[1]]];
+
+$homeLd = [
+    ['@context' => 'https://schema.org', '@type' => 'Locksmith', '@id' => SITE . '/#entreprise',
+     'name' => 'DTM Multiservices', 'alternateName' => 'Dépanne Tout Multiservices', 'slogan' => 'Vos experts multiservices',
+     'description' => 'Serrurier, vitrier et menuisier à Aubervilliers : dépannage 24h/24 et installation en Île-de-France.',
+     'url' => SITE . '/', 'logo' => SITE . '/assets/img/logo-dtm.png', 'image' => SITE . '/assets/img/porte-entree-serrure-verrou-pose.webp',
+     'telephone' => TEL_I, 'email' => MAIL, 'priceRange' => '€€',
+     'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Aubervilliers', 'postalCode' => '93300', 'addressRegion' => 'Île-de-France', 'addressCountry' => 'FR'],
+     'geo' => ['@type' => 'GeoCoordinates', 'latitude' => 48.9146, 'longitude' => 2.3821],
+     'openingHoursSpecification' => [['@type' => 'OpeningHoursSpecification',
+        'dayOfWeek' => ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], 'opens' => '00:00', 'closes' => '23:59']],
+     'areaServed' => $areas,
+     'hasOfferCatalog' => ['@type' => 'OfferCatalog', 'name' => 'Serrurerie, vitrerie et menuiserie', 'itemListElement' => $offers]],
+    faqLd($FAQ_HOME),
+];
+foreach ($VIDEOS as [$v, $titre, $desc]) {
+    $homeLd[] = ['@context' => 'https://schema.org', '@type' => 'VideoObject', 'name' => $titre . ' – DTM Multiservices', 'description' => $desc,
+        'thumbnailUrl' => SITE . '/assets/video/' . $v . '.webp', 'contentUrl' => SITE . '/assets/video/' . $v . '.mp4', 'uploadDate' => $TODAY];
+}
+
+file_put_contents($OUT . '/index.html', page([
+    'title' => 'Serrurier Aubervilliers 24h/24 – Vitrier, Menuisier | DTM',
+    'desc'  => 'Serrurier, vitrier et menuisier à Aubervilliers (93300), 24h/24 : ouverture de porte, serrure, vitrine, pose de portes. Devis offert, prix annoncé avant.',
+    'path'  => '/', 'form' => true, 'ld' => $homeLd, 'body' => $homeBody,
+    'head'  => '<meta name="geo.region" content="FR-93">
+<meta name="geo.placename" content="Aubervilliers">
+<meta name="geo.position" content="48.9146;2.3821">
+<meta name="ICBM" content="48.9146, 2.3821">
+',
+]));
+$sitemap[] = ['/', '1.0', 'weekly'];
+echo "✔ /\n";
+
+/* =====================================================================
+   PAGES VILLE / DÉPARTEMENT
+   ===================================================================== */
 $SERVICES = [
     ['Ouverture de porte', 'Porte claquée ou fermée à clé, clés perdues ou cassées : ouverture fine sans casse dès que possible.'],
+    ['Clé cassée, serrure bloquée', 'Extraction de la clé, déblocage et remplacement du cylindre sur place si besoin.'],
+    ['Mise en sécurité après effraction', 'Porte forcée ou vitrine brisée : on sécurise tout de suite, puis on répare. Facture pour l\'assurance.'],
     ['Changement de serrure & cylindre', 'Après une effraction, une perte de clés ou un emménagement. Cylindres européens, modèles A2P.'],
-    ['Verrou & serrure multipoints', 'Verrou en applique, serrure 3 points, cornière anti-pince pour renforcer la porte.'],
     ['Vitrerie & vitrine', 'Vitrine cassée, double vitrage, carreau de porte : mise en sécurité puis remplacement.'],
+    ['Menuiserie : portes & fenêtres', 'Remplacement de porte d\'entrée ou intérieure, réparation de chambranle, fenêtres en bois.'],
+    ['Installation sur rendez-vous', 'Serrure 3 points, verrou haute sécurité, cylindre A2P, posés à la date qui vous convient.'],
     ['Ferme-porte (groom)', 'Remplacement et réglage pour halls d\'immeuble, commerces et locaux.'],
     ['Boîte aux lettres & cave', 'Ouverture et changement de serrure de boîte aux lettres, de cave ou de box.'],
 ];
 
-$sitemap = [['/', '1.0', 'weekly']];
-
 foreach ($VILLES as $slug => $v) {
     $path = '/serrurier-' . $slug . '/';
     $nom = $v['nom']; $long = villeNom($v); $a = prep($v);
+    $cp = $v['cp'];
 
     $secteurs = implode('', array_map(fn($s) => '<li>' . h($s) . '</li>', $v['secteurs']));
     $services = implode('', array_map(fn($s) => '<article class="svc"><h3>' . h($s[0]) . '</h3><p>' . h($s[1]) . '</p></article>', $SERVICES));
     $photos = '';
-    foreach ($v['photos'] as $i => $ph) {
-        $photos .= '<figure class="g"><img src="/assets/img/' . $ph . '.webp" alt="' . h($PHOTOS[$ph]) . '" loading="lazy" width="750" height="1000"><figcaption>' . h($PHOTOS[$ph]) . '</figcaption></figure>';
-    }
-    $faq = implode('', array_map(fn($q) => '<details><summary>' . h($q[0]) . '</summary><p>' . h($q[1]) . '</p></details>', $v['faq']));
+    foreach ($v['photos'] as $ph) $photos .= '<figure class="g">' . img($ph, $PHOTOS[$ph]) . '<figcaption>' . h($PHOTOS[$ph]) . '</figcaption></figure>';
     $voisines = implode('', array_map(fn($s) => '<li><a href="/serrurier-' . $s . '/">Serrurier ' . h($VILLES[$s]['nom']) . ' <small>' . $VILLES[$s]['cp'] . '</small></a></li>', $v['voisines']));
     $texte = implode('', array_map(fn($t) => '<p>' . h($t) . '</p>', $v['texte']));
+    $estDep = ($v['type'] ?? '') === 'AdministrativeArea';
+    $base = 'nous nous déplaçons ' . h($a);
 
     $body = '
 <nav class="crumbs wrap" aria-label="Fil d\'Ariane"><a href="/">Accueil</a> <span>›</span> <span aria-current="page">Serrurier ' . h($nom) . '</span></nav>
 <section class="hero hero--city">
   <div class="wrap hero__city">
-    <p class="eyebrow">Serrurier ' . h($nom) . ' · ' . $v['cp'] . '</p>
+    <p class="eyebrow">Serrurier ' . h($nom) . ' · ' . h($cp) . '</p>
     <h1>Serrurier ' . nw($a) . ' <span>dépannage 24h/24</span></h1>
-    <p class="hero__lead">' . h($v['accroche']) . ' Prix annoncé avant le déplacement, devis gratuit.</p>
+    <p class="hero__lead">' . h($v['accroche']) . ' Prix annoncé avant le déplacement, devis offert.</p>
     <div class="hero__ctas">
-      <a class="btn btn--amber btn--lg" href="tel:' . TEL_I . '" data-track="tel_hero_' . $slug . '">' . PHONE_SVG . 'Appeler le ' . TEL . '</a>
-      <a class="btn btn--ghost btn--lg" href="#devis">Demander un devis gratuit</a>
+      <a class="btn btn--primary btn--lg" href="tel:' . TEL_I . '" data-track="tel_hero_' . $slug . '">' . PHONE_SVG . 'Appeler le ' . TEL . '</a>
+      <a class="btn btn--ghost btn--lg" href="#devis">Demander mon devis offert</a>
     </div>
   </div>
 </section>
@@ -201,14 +527,14 @@ foreach ($VILLES as $slug => $v) {
   <div class="wrap city">
     <div class="city__text">
       <p class="eyebrow eyebrow--dark">Votre serrurier ' . h($a) . '</p>
-      <h2>Un artisan local pour ' . nw($long) . '</h2>
+      <h2>Un artisan local pour ' . nw($estDep ? $a : $long) . '</h2>
       ' . $texte . '
-      <p>Basés à Aubervilliers, nous nous déplaçons ' . h($a) . ' 24h/24 et 7j/7, y compris les week-ends et jours fériés. Le prix vous est annoncé au téléphone, puis confirmé par un devis écrit avant toute intervention.</p>
+      <p>Basés à Aubervilliers, ' . $base . ' 24h/24 et 7j/7, y compris les week-ends et jours fériés. Le prix vous est annoncé au téléphone, puis confirmé par un devis écrit avant toute intervention.</p>
     </div>
     <aside class="city__card">
-      <h3>Secteurs desservis ' . nw($a) . '</h3>
+      <h3>' . ($estDep ? 'Villes desservies' : 'Secteurs desservis') . ' ' . nw($a) . '</h3>
       <ul class="city__list">' . $secteurs . '</ul>
-      <a class="btn btn--amber btn--block" href="tel:' . TEL_I . '" data-track="tel_card_' . $slug . '">' . PHONE_SVG . TEL . '</a>
+      <a class="btn btn--primary btn--block" href="tel:' . TEL_I . '" data-track="tel_card_' . $slug . '">' . PHONE_SVG . TEL . '</a>
     </aside>
   </div>
 </section>
@@ -227,59 +553,49 @@ foreach ($VILLES as $slug => $v) {
   </div>
 </section>
 
-<section class="section section--soft" id="devis">
-  <div class="wrap devis">
-    <div class="devis__intro">
-      <p class="eyebrow eyebrow--dark">Devis gratuit</p>
-      <h2>Demande de devis ' . nw($a) . '</h2>
-      <p>Pour une urgence (porte claquée, effraction), appelez directement : c\'est le plus rapide.</p>
-      <a class="call-card" href="tel:' . TEL_I . '" data-track="tel_devis_' . $slug . '"><span>Urgence</span><b>' . TEL . '</b><small>24h/24 · 7j/7</small></a>
-    </div>
-    ' . devisForm($nom) . '
-  </div>
-</section>
+' . devisSection('Demande de devis ' . nw($a), $estDep ? '' : $nom, '_' . $slug) . '
 
-<section class="section" id="faq">
-  <div class="wrap faq">
-    <header class="section__head"><p class="eyebrow eyebrow--dark">Questions fréquentes</p><h2>Serrurier ' . nw($a) . '&nbsp;: vos questions</h2></header>
-    ' . $faq . '
-  </div>
-</section>
+' . faqHtml($v['faq'], 'Serrurier ' . nw($a) . '&nbsp;: vos questions') . '
 
-<section class="section section--soft">
+<section class="section">
   <div class="wrap">
-    <header class="section__head"><p class="eyebrow eyebrow--dark">Autour de ' . h($nom) . '</p><h2>Nous intervenons aussi à</h2></header>
+    <header class="section__head"><p class="eyebrow eyebrow--dark">Autour ' . h(autour($v)) . '</p><h2>Nous intervenons aussi à</h2></header>
     <ul class="cities cities--links cities--5"><li class="is-home"><a href="/">Aubervilliers <small>93300</small></a></li>' . $voisines . '</ul>
   </div>
 </section>';
 
-    $title = 'Serrurier ' . $nom . ' (' . $v['cp'] . ') 24h/24 – Dépannage, ouverture de porte | DTM';
-    $desc = 'Serrurier ' . $a . ' (' . $v['cp'] . ') disponible 24h/24 : ouverture de porte, changement de serrure et cylindre, vitrerie, ferme-porte. Prix annoncé avant de venir. ☎ ' . TEL . '.';
+    // Titre ≤ 60 caractères et description ≤ 155, avec repli automatique si le nom est long
+    $title = 'Serrurier ' . $nom . ' (' . $cp . ') – Dépannage 24h/24 | DTM';
+    if (mb_strlen($title) > 60) $title = 'Serrurier ' . $nom . ' (' . $cp . ') – Dépannage 24h/24';
+    if (mb_strlen($title) > 60) $title = 'Serrurier ' . $nom . ' (' . $cp . ') 24h/24';
+    $desc = 'Serrurier ' . $a . ' 24h/24 : ouverture de porte, serrure, cylindre, vitrerie et menuiserie. Devis offert, prix annoncé avant de venir.';
+    if (mb_strlen($desc) > 155) $desc = 'Serrurier ' . $a . ' 24h/24 : ouverture de porte, serrure, vitrerie, menuiserie. Devis offert, prix annoncé avant.';
 
     $ld = [
         ['@context' => 'https://schema.org', '@type' => 'Service',
-         'name' => 'Serrurier ' . $long, 'serviceType' => 'Serrurerie et dépannage',
+         'name' => 'Serrurier ' . $long, 'serviceType' => 'Serrurerie, vitrerie et menuiserie',
          'provider' => ['@id' => SITE . '/#entreprise', '@type' => 'Locksmith', 'name' => 'DTM Multiservices', 'telephone' => TEL_I, 'url' => SITE . '/'],
-         'areaServed' => ['@type' => str_starts_with($slug, 'paris') ? 'AdministrativeArea' : 'City', 'name' => $long, 'postalCode' => $v['cp']],
+         'areaServed' => ['@type' => $v['type'] ?? (str_starts_with($slug, 'paris') ? 'AdministrativeArea' : 'City'), 'name' => $long] + ($estDep ? [] : ['postalCode' => $v['cp']]),
          'url' => SITE . $path],
         ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => SITE . '/'],
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Serrurier ' . $nom, 'item' => SITE . $path]]],
-        ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn($q) =>
-            ['@type' => 'Question', 'name' => $q[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q[1]]], $v['faq'])],
+        faqLd($v['faq']),
     ];
 
     @mkdir($OUT . $path, 0755, true);
-    file_put_contents($OUT . $path . 'index.html', page(['title' => $title, 'desc' => $desc, 'path' => $path, 'ld' => $ld, 'body' => $body]));
+    file_put_contents($OUT . $path . 'index.html', page(['title' => $title, 'desc' => $desc, 'path' => $path, 'form' => true, 'ld' => $ld, 'body' => $body, 'og' => $v['photos'][0]]));
     $sitemap[] = [$path, '0.8', 'monthly'];
     echo "✔ $path\n";
 }
 
-/* ---------- Pages légales ---------- */
+/* =====================================================================
+   PAGES LÉGALES
+   ===================================================================== */
 function todo(string $s): string { return '<mark class="todo">' . h($s) . '</mark>'; }
 
 $legal = [
-'/mentions-legales/' => ['Mentions légales', 'Mentions légales du site DTM Multiservices, serrurier à Aubervilliers.', '
+'/mentions-legales/' => ['Mentions légales', 'Mentions légales du site DTM Multiservices, serrurier, vitrier et menuisier à Aubervilliers (93300) : éditeur, hébergeur, assurance.', '
 <h2>Éditeur du site</h2>
 <p><strong>DTM Multiservices</strong> (Dépanne Tout Multiservices)<br>
 Forme juridique : ' . todo('à compléter (ex. entreprise individuelle, SASU…)') . '<br>
@@ -300,12 +616,12 @@ Directeur de la publication : ' . todo('nom et prénom du dirigeant') . '</p>
 <p>Conformément aux articles L.612-1 et suivants du Code de la consommation, en cas de litige non résolu avec nous, le client particulier peut recourir gratuitement au médiateur de la consommation suivant : ' . todo('nom, adresse et site du médiateur auquel l\'entreprise adhère') . '.</p>
 
 <h2>Propriété intellectuelle</h2>
-<p>Les textes, photos et le logo de ce site appartiennent à DTM Multiservices. Toute reproduction sans autorisation est interdite.</p>
+<p>Les textes, photos, vidéos et le logo de ce site appartiennent à DTM Multiservices. Toute reproduction sans autorisation est interdite.</p>
 
 <h2>Données personnelles et cookies</h2>
 <p>Voir notre <a href="/confidentialite/">politique de confidentialité</a>.</p>'],
 
-'/confidentialite/' => ['Politique de confidentialité', 'Comment DTM Multiservices utilise et protège vos données personnelles et les cookies du site.', '
+'/confidentialite/' => ['Politique de confidentialité', 'Comment DTM Multiservices utilise et protège vos données personnelles (demandes de devis) et les cookies de mesure d\'audience du site.', '
 <h2>Qui est responsable de vos données ?</h2>
 <p>DTM Multiservices, Aubervilliers (93300) — <a href="mailto:' . MAIL . '">' . MAIL . '</a>.</p>
 
@@ -345,3 +661,6 @@ foreach ($sitemap as [$p, $prio, $freq]) {
 }
 file_put_contents($OUT . '/sitemap.xml', $xml . "</urlset>\n");
 echo "✔ /sitemap.xml (" . count($sitemap) . " pages)\n";
+
+if ($WARN) { echo "\n⚠ Référencement :\n  - " . implode("\n  - ", $WARN) . "\n"; }
+else echo "✔ Titres ≤ 60 caractères et descriptions entre 110 et 155 sur toutes les pages\n";
