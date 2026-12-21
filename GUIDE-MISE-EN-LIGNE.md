@@ -1,0 +1,119 @@
+# Mise en ligne du site DTM Multiservices (hébergement PHP)
+
+Le dossier **`site/`** contient tout le site. Les dossiers `dev/` et `.claude/` servent seulement sur ce PC (tests et génération des pages) : ne pas les envoyer chez l'hébergeur.
+
+```
+site/
+├── index.html               page d'accueil (référencement, formulaire de devis)
+├── serrurier-<ville>/       9 pages ville (générées, voir § 8)
+├── mentions-legales/        pages légales (générées, voir § 8)
+├── confidentialite/
+├── .htaccess                HTTPS forcé, www, sécurité, compression, cache
+├── robots.txt / sitemap.xml
+├── api/devis.php            reçoit les demandes de devis du site
+├── admin/                   espace artisan (connexion, statistiques, devis, administrateurs)
+├── app/                     PRIVÉ : code PHP, configuration, base de données
+│   ├── config.example.php   modèle de configuration
+│   └── data/                base SQLite, cache, (clé Google)
+└── assets/                  CSS, JS, images, logo
+```
+
+---
+
+## 1. Ce qu'il faut chez l'hébergeur
+
+- PHP **8.1 ou plus**, avec les extensions `pdo_sqlite` (ou `pdo_mysql`), `openssl` et `curl`. C'est le cas chez o2switch, OVH, Hostinger, IONOS…
+- Serveur **Apache** (pour le `.htaccess`). Sur Nginx, il faut reproduire les règles à la main.
+- Un certificat **HTTPS**, gratuit avec Let's Encrypt (activable dans le panneau de l'hébergeur).
+
+## 2. Nom de domaine
+
+L'adresse `www.dtm-serrurerie.fr` est provisoire. Une fois le vrai domaine acheté :
+
+1. Dans `dev/build-pages.php`, changez la constante `SITE`, puis régénérez les pages (§ 8). Cela met à jour les pages ville, les pages légales et `sitemap.xml`.
+2. Remplacez aussi l'adresse dans `site/index.html` (balises `canonical`, `og:` et données structurées), `site/robots.txt` et `app/config.php` (`site_url`).
+
+## 3. Envoyer les fichiers
+
+1. Envoyez **le contenu** du dossier `site/` dans le dossier web de l'hébergeur (`public_html/` ou `www/`), par FTP (FileZilla) ou avec le gestionnaire de fichiers.
+2. **N'envoyez pas** `app/config.php` ni `app/data/` de ce PC : ce sont des fichiers de test.
+3. Vérifiez que le dossier `app/data/` est **accessible en écriture** par PHP (droits 750 ou 755).
+
+## 4. Configuration (`app/config.php`)
+
+1. Sur l'hébergeur, copiez `app/config.example.php` en `app/config.php`.
+2. **Super-administrateur** : mettez votre adresse dans `super_admin_email`. C'est le seul compte qui peut ajouter ou retirer des administrateurs. Aucun mot de passe n'est écrit dans ce fichier.
+3. **E-mails** (indispensable avant l'étape 5 : c'est par e-mail qu'arrive le lien de création du mot de passe). Laissez `mail_mode` sur `send`, puis choisissez une des deux options :
+   - **Recommandé** : créez une boîte e-mail sur le domaine (ex. `contact@votre-domaine.fr`) chez l'hébergeur, puis remplissez `from_email` et `smtp_*` avec les réglages SMTP qu'il vous donne.
+   - **Gmail** : `smtp_host` = `smtp.gmail.com`, `smtp_port` = `465`, `smtp_user` = l'adresse Gmail, `smtp_pass` = un **mot de passe d'application** (Compte Google → Sécurité → Validation en deux étapes → Mots de passe des applications). `from_email` doit alors être cette même adresse Gmail.
+4. `notify_email` : l'adresse qui reçoit les alertes « nouvelle demande de devis » (celle de l'artisan).
+5. **Créer votre mot de passe** : ouvrez `https://votre-domaine.fr/admin/`, cliquez sur **« Créer ou réinitialiser mon mot de passe »**, saisissez votre adresse de super-administrateur. Vous recevez un lien (valable 1 h, utilisable une fois) pour choisir votre mot de passe (10 caractères minimum).
+6. Testez : envoyez une demande depuis le site. L'alerte doit arriver dans `notify_email`.
+
+## 5. Administrateurs
+
+Dans l'espace artisan, le menu **Administrateurs** n'apparaît que pour le super-administrateur.
+
+- **Ajouter** : saisissez l'adresse e-mail de la personne. Elle reçoit une invitation avec un lien pour créer son mot de passe (valable 72 h ; ensuite, elle peut utiliser « Créer ou réinitialiser mon mot de passe »).
+- **Retirer** : l'accès est coupé immédiatement, même si la personne est connectée.
+- Les administrateurs ajoutés voient les devis et les statistiques et peuvent répondre aux clients, mais ne peuvent pas gérer les administrateurs.
+- Le super-administrateur ne peut pas être retiré. Pour le changer, modifiez `super_admin_email` dans `app/config.php`.
+
+**Sécurité.** Les mots de passe sont stockés chiffrés. Après 5 essais ratés, les connexions sont bloquées 15 minutes. Les sessions expirent après 8 h. Les liens de mot de passe ne sont utilisables qu'une fois. La page de mot de passe ne dit jamais si une adresse est administrateur ou non. Les actions sont protégées contre les requêtes forgées (jeton CSRF).
+
+## 6. Google Analytics 4 (suivi des visites)
+
+1. Sur [analytics.google.com](https://analytics.google.com), créez une propriété GA4 et un flux « Web ».
+2. Copiez l'**ID de mesure** (`G-…`) et remplacez `G-XXXXXXXXXX` dans `site/assets/js/main.js` (ligne `var GA_ID`). C'est le seul endroit.
+3. **Bandeau cookies** : conformément aux règles de la CNIL, Google Analytics ne se charge qu'après un clic sur « Accepter ». Le choix est gardé 13 mois. Le lien « Gérer les cookies » du pied de page permet de changer d'avis.
+4. Le site envoie deux événements : `clic_telephone` (clic sur un bouton Appeler) et `demande_devis`. Dans GA4 (Administration → Événements), marquez-les comme **événements clés**.
+
+## 7. Afficher les vraies statistiques dans l'espace artisan
+
+Tant que cette étape n'est pas faite, le tableau de bord affiche des **données de démonstration** pour les visites, et le signale. Le nombre de devis, lui, est toujours réel.
+
+1. Sur [console.cloud.google.com](https://console.cloud.google.com), créez un projet, puis activez **Google Analytics Data API** et **Google Search Console API**.
+2. Dans *IAM → Comptes de service*, créez un compte de service, puis une **clé JSON**. Renommez le fichier en `google-service-account.json` et placez-le dans `app/data/` sur l'hébergeur.
+3. Dans **GA4** (Administration → Gestion des accès à la propriété), ajoutez l'adresse e-mail du compte de service (`…@….iam.gserviceaccount.com`) avec le rôle **Lecteur**.
+4. Récupérez l'**ID de propriété** GA4 (un nombre, dans Administration → Paramètres de la propriété) et mettez-le dans `ga4_property_id`.
+5. Sur [Search Console](https://search.google.com/search-console), ajoutez le site et validez-le. Dans Paramètres → Utilisateurs, ajoutez l'e-mail du compte de service. Ensuite, renseignez `gsc_site_url` (ex. `https://www.votre-domaine.fr/`).
+6. Dans Search Console → Sitemaps, envoyez `sitemap.xml`.
+
+Les chiffres sont gardés en cache 1 heure. Si Google refuse l'accès, le tableau de bord affiche le message d'erreur de Google.
+
+## 8. Pages ville et pages légales (générateur)
+
+Les 9 pages ville, les 2 pages légales et `sitemap.xml` sont **générées** à partir de deux fichiers :
+
+- `dev/villes.php` : le contenu de chaque ville (texte, quartiers, FAQ, photos, villes voisines). Pour **ajouter une ville**, copiez un bloc existant, changez le `slug` et **réécrivez vraiment le texte** : Google pénalise les pages copiées-collées.
+- `dev/build-pages.php` : la mise en page commune et le texte des pages légales.
+
+Après une modification, régénérez :
+
+```
+php -c dev/php.ini dev/build-pages.php
+```
+
+**Mentions légales à compléter** : les passages surlignés en jaune `[À compléter]` (forme juridique, SIRET, adresse, TVA, directeur de la publication, hébergeur, assurance, médiateur de la consommation) se remplissent dans `dev/build-pages.php`, puis on régénère. Ces mentions sont obligatoires.
+
+## 9. Référencement : ce qui compte le plus pour être en tête
+
+1. **Fiche Google Business Profile.** C'est le plus important pour « serrurier Aubervilliers » (le bloc avec la carte). Il faut une adresse réelle, les horaires, des photos, la catégorie « Serrurier » et le lien vers le site.
+2. **Avis clients Google.** Demandez un avis après chaque intervention.
+3. **Pages ville** : déjà faites pour 9 villes. On peut en ajouter (§ 8), toujours avec un texte différent.
+4. **Nom, adresse et téléphone identiques partout** : site, fiche Google, annuaires (PagesJaunes, Hoodspot, etc.).
+5. **Search Console** : envoyez le `sitemap.xml` dès la mise en ligne (§ 7).
+
+## 10. Aperçu sur GitHub Pages
+
+Le dépôt GitHub publie un **aperçu** du site pour le montrer au client. GitHub Pages n'exécute pas PHP : dans l'aperçu, le formulaire de devis n'envoie rien et l'espace artisan est une **démonstration** avec des données fictives. L'aperçu est marqué `noindex` pour que Google ne l'indexe pas (sinon il ferait concurrence au vrai site).
+
+Pour le mettre à jour après une modification : `dev/build-preview.sh`, puis poussez la branche `gh-pages`.
+
+## 11. Tester sur ce PC
+
+```
+php -c dev/php.ini -S 127.0.0.1:5174 -t site dev/router.php
+```
+
+Ouvrez ensuite http://127.0.0.1:5174, et http://127.0.0.1:5174/admin/ pour l'espace artisan. En local, les e-mails ne partent pas : ils sont écrits dans `site/app/data/mails.log` (c'est là que se trouve le lien de création du mot de passe). Le mot de passe de test local est noté en tête de `site/app/config.php`.

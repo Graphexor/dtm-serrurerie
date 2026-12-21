@@ -1,0 +1,11 @@
+# Secrets et données locales : ne jamais publier
+site/app/config.php
+site/app/data/
+
+# Aperçu GitHub Pages (publié sur la branche gh-pages)
+.preview/
+
+# Fichiers de travail locaux
+.claude/
+img dtm/
+info.txt

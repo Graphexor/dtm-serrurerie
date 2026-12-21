@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /app/
+
+Sitemap: https://www.dtm-serrurerie.fr/sitemap.xml
