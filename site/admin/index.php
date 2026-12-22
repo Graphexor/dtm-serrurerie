@@ -164,7 +164,7 @@ $csrf = csrf_token();
             <button class="btn btn--primary" type="submit">Ajouter et inviter</button>
           </form>
           <p class="reply__err" id="admin-err" hidden></p>
-          <div class="lien" id="admin-lien" hidden><p class="small">L'e-mail d'invitation n'est pas parti. Envoyez vous-même ce lien à la personne (valable 72 h, une seule fois) :</p><input readonly id="admin-lien-url"><button class="btn btn--line" type="button" id="admin-lien-copier">Copier le lien</button></div>
+          <div class="lien" id="admin-lien" hidden><p class="small">Vous pouvez aussi envoyer ce lien vous-même à cette personne, par exemple sur WhatsApp. Il lui permet de créer son mot de passe (valable 72 h, une seule fois) :</p><input readonly id="admin-lien-url"><button class="btn btn--line" type="button" id="admin-lien-copier">Copier le lien</button></div>
         </article>
         <article class="card">
           <header class="card__head"><h2>Accès actuels</h2></header>
@@ -202,6 +202,6 @@ $csrf = csrf_token();
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="../assets/js/admin.js?v=8"></script>
+<script src="../assets/js/admin.js?v=9"></script>
 </body>
 </html>

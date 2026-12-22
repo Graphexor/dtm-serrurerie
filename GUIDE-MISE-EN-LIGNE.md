@@ -35,6 +35,8 @@ Le site est réglé sur `www.dtmultiservices.fr`. Si le domaine change un jour :
 
 ## 3. Envoyer les fichiers
 
+**Le plus rapide** : `dev/build-release.sh https://adresse-du-site` prépare dans `mise-en-ligne/` un fichier `site.zip` déjà configuré (à extraire dans `public_html/`) et `PREMIERE-CONNEXION.txt`, le lien pour créer votre mot de passe. Ce dossier est privé : ne le partagez pas. À n'utiliser que pour une première installation, car il contient une base vide. Sinon, à la main :
+
 1. Envoyez **le contenu** du dossier `site/` dans le dossier web de l'hébergeur (`public_html/` ou `www/`), par FTP (FileZilla) ou avec le gestionnaire de fichiers.
 2. **N'envoyez pas** `app/config.php` ni `app/data/` de ce PC : ce sont des fichiers de test.
 3. Vérifiez que le dossier `app/data/` est **accessible en écriture** par PHP (droits 750 ou 755). Pour que l'artisan puisse changer ses photos (§ 5 bis), PHP doit aussi pouvoir écrire dans `assets/img/` et dans les fichiers `index.html` : c'est le cas par défaut sur un hébergement mutualisé.
@@ -62,7 +64,7 @@ Il y a deux types de comptes :
 
 Les menus **Administrateurs** et **Google et API** n'apparaissent que pour le super-administrateur, et le serveur refuse ces actions à tout autre compte.
 
-- **Ajouter** : saisissez l'adresse e-mail de la personne. Elle reçoit une invitation avec un lien pour créer son mot de passe (valable 72 h ; ensuite, elle peut utiliser « Créer ou réinitialiser mon mot de passe »). Si l'e-mail ne part pas, le lien s'affiche à l'écran pour que vous l'envoyiez vous-même.
+- **Ajouter** : saisissez l'adresse e-mail de la personne. Elle reçoit une invitation avec un lien pour créer son mot de passe (valable 72 h ; ensuite, elle peut utiliser « Créer ou réinitialiser mon mot de passe »). Le lien s'affiche aussi à l'écran : vous pouvez l'envoyer vous-même, par exemple sur WhatsApp.
 - **Retirer** : l'accès est coupé immédiatement, même si la personne est connectée.
 - Le super-administrateur ne peut pas être retiré. Pour le changer, modifiez `super_admin_email` dans `app/config.php`.
 
@@ -124,7 +126,7 @@ php -c dev/php.ini dev/build-pages.php
 
 ## 10. Aperçu sur GitHub Pages
 
-Le dépôt GitHub publie un **aperçu** du site pour le montrer au client. GitHub Pages n'exécute pas PHP : dans l'aperçu, le formulaire de devis n'envoie rien et l'espace artisan est une **démonstration** avec des données fictives : `/admin/` montre la vue de l'artisan, `/admin-super/` celle du super-administrateur. L'aperçu est marqué `noindex` pour que Google ne l'indexe pas (sinon il ferait concurrence au vrai site).
+Le dépôt GitHub publie un **aperçu** du site pour le montrer au client. GitHub Pages n'exécute pas PHP : dans l'aperçu, le formulaire de devis n'envoie rien et l'espace artisan est absent. L'aperçu est marqué `noindex` pour que Google ne l'indexe pas (sinon il ferait concurrence au vrai site).
 
 Pour le mettre à jour après une modification : `dev/build-preview.sh`, puis poussez la branche `gh-pages`.
 

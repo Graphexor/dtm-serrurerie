@@ -230,7 +230,7 @@
     api('admin_ajouter', { email: f.email.value })
       .then(function (j) {
         if (j.lien) { $('#admin-lien-url').value = j.lien; $('#admin-lien').hidden = false; }
-        toast(j.invitation ? 'Invitation envoyée à ' + f.email.value : 'Ajouté : envoyez-lui le lien affiché');
+        toast(j.invitation ? 'Invitation envoyée à ' + f.email.value : "Ajouté, mais l'e-mail n'est pas parti : envoyez le lien");
         f.reset(); return loadAdmins();
       })
       .catch(function (er) { err.textContent = er.message; err.hidden = false; })

@@ -12,3 +12,6 @@ info.txt
 
 # Photos ajoutées par l’artisan depuis son espace
 site/assets/img/perso/
+
+# Paquet de mise en ligne (contient la configuration et le premier accès)
+mise-en-ligne/

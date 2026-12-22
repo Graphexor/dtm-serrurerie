@@ -148,8 +148,8 @@ switch ($action) {
             . "Pour créer votre mot de passe, ouvrez ce lien (valable 72 heures, utilisable une seule fois) :\n\n$lien\n\n"
             . "Si le lien a expiré, utilisez « Créer ou réinitialiser mon mot de passe » sur la page de connexion :\n"
             . rtrim((string)cfg('site_url'), '/') . "/admin/login.php\n");
-        // Si l'e-mail n'est pas parti, le super-administrateur peut transmettre le lien lui-même
-        json_out(['ok' => true, 'invitation' => $sent, 'lien' => $sent ? null : $lien]);
+        // L'e-mail peut se perdre dans les spams : le super-administrateur peut aussi transmettre le lien lui-même
+        json_out(['ok' => true, 'invitation' => $sent, 'lien' => $lien]);
 
     case 'admin_retirer':
         if (!$isPost) json_out(['ok' => false], 405);

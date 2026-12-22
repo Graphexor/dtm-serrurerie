@@ -6,4 +6,4 @@ Site vitrine optimisé pour le référencement local, avec formulaire de devis e
 - `dev/` : outils locaux (générateur des pages ville, aperçu GitHub Pages, serveur de test).
 - [GUIDE-MISE-EN-LIGNE.md](GUIDE-MISE-EN-LIGNE.md) : toutes les étapes de mise en ligne.
 
-L'aperçu publié sur GitHub Pages est une version de démonstration : formulaire inactif, espace artisan avec données fictives, non indexé par Google.
+L'aperçu publié sur GitHub Pages est une version de démonstration : formulaire inactif, sans espace artisan, non indexé par Google.
