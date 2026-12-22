@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace artisan – DTM Multiservices</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="csrf" content="66ae662a881124d43f0e9cea6ea53774774a55d50e5b086db962837fb38735b9">
+<link rel="icon" type="image/png" href="../assets/img/logo-dtm.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/admin.css?v=8">
+</head>
+<body><div style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:99;background:#FFB547;color:#070A1C;font:700 13px Manrope,sans-serif;padding:6px 14px;border-radius:0 0 10px 10px">Démonstration : données fictives. Sur le site en ligne, l'accès est protégé par mot de passe.</div>
+
+<div class="app" id="app">
+  <aside class="side">
+    <img class="side__logo" src="../assets/img/logo-dtm-blanc.png" alt="DTM" width="120" height="57">
+    <nav>
+      <button class="side__link is-active" data-view="overview">
+        <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>Vue d'ensemble
+      </button>
+      <button class="side__link" data-view="devis">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 13h6M9 16h4"/></svg>Devis <span class="pill" id="badge-new" data-n="0"></span>
+      </button>
+      <button class="side__link" data-view="photos">
+        <svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/><circle cx="16" cy="9" r="1.5"/></svg>Photos du site
+      </button>
+            <!--super-->
+      <button class="side__link" data-view="admins">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>Administrateurs
+      </button>
+      <button class="side__link" data-view="google">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Google et API
+      </button>
+      <a class="side__link" href="https://analytics.google.com/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Google Analytics ↗
+      </a>
+      <a class="side__link" href="https://search.google.com/search-console" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search Console ↗
+      </a>
+      <!--/super-->
+            <a class="side__link" href="../" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M3 12 12 3l9 9M5 10v10h14V10"/></svg>Voir le site ↗
+      </a>
+    </nav>
+    <div class="side__foot">
+      <span class="avatar">VO</span>
+      <div><b title="vous@exemple.fr">vous@exemple.fr</b><small>Super-administrateur</small>
+        <a class="side__logout" href="../">Quitter la démo</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- VUE D'ENSEMBLE -->
+    <section class="view" id="view-overview">
+      <header class="top">
+        <div>
+          <h1>Bonjour 👋</h1>
+          <p class="muted">Voici l'activité de votre site sur les <b id="range-label">30 derniers jours</b>.</p>
+        </div>
+        <div class="range" role="group" aria-label="Période">
+          <button data-range="7">7 j</button>
+          <button data-range="30" class="is-on">30 j</button>
+          <button data-range="90">90 j</button>
+        </div>
+      </header>
+
+      <div class="demo-note" id="demo-note" hidden>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>
+        <span id="demo-text"><b>Données de démonstration</b> pour les visites et les appels : une fois le site en ligne, ces chiffres viendront de votre Google Analytics.</span>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid2">
+        <article class="card card--chart">
+          <header class="card__head"><h2>Visiteurs par jour</h2><span class="muted small">Source : Google Analytics 4</span></header>
+          <div class="chart" id="chart"></div>
+        </article>
+        <article class="card">
+          <header class="card__head"><h2>D'où viennent vos visiteurs</h2></header>
+          <div class="bars" id="sources"></div>
+        </article>
+      </div>
+
+      <div class="grid2 grid2--b">
+        <article class="card">
+          <header class="card__head"><h2>Recherches Google qui vous amènent</h2><span class="muted small">Search Console</span></header>
+          <table class="tbl" id="queries"><thead><tr><th>Recherche</th><th class="num">Clics</th><th class="num">Position</th></tr></thead><tbody></tbody></table>
+        </article>
+        <article class="card">
+          <header class="card__head"><h2>Derniers devis</h2><button class="link" data-goto="devis">Tout voir →</button></header>
+          <ul class="mini-devis" id="mini-devis"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- DEVIS -->
+    <section class="view" id="view-devis" hidden>
+      <header class="top">
+        <div><h1>Demandes de devis</h1><p class="muted">Répondez directement depuis cet écran : le client reçoit votre devis par e-mail.</p></div>
+        <div class="range" role="group" aria-label="Filtrer">
+          <button data-filter="tous" class="is-on">Tous</button>
+          <button data-filter="nouveau">Nouveaux</button>
+          <button data-filter="repondu">Répondus</button>
+          <button data-filter="accepte">Acceptés</button>
+        </div>
+      </header>
+      <div class="inbox">
+        <ul class="inbox__list" id="inbox-list"></ul>
+        <div class="inbox__detail" id="inbox-detail"></div>
+      </div>
+    </section>
+    <!-- PHOTOS DU SITE -->
+    <section class="view" id="view-photos" hidden>
+      <header class="top">
+        <div><h1>Photos du site</h1><p class="muted">Changez une photo, son titre ou son texte : le site est mis à jour tout de suite.</p></div>
+      </header>
+      <div id="photos-list"></div>
+      <dialog class="pedit" id="pedit">
+        <form id="pedit-form">
+          <h2 id="pedit-nom"></h2>
+          <div class="pedit__img"><img id="pedit-img" alt=""></div>
+          <label class="btn btn--line pedit__file">Choisir une nouvelle photo<input type="file" name="photo" accept="image/*"></label>
+          <p class="muted small">Prenez une photo nette et bien éclairée. Évitez les visages, les noms et les plaques.</p>
+          <div id="pedit-txt">
+            <label>Titre<input name="titre" maxlength="90"></label>
+            <label>Texte<textarea name="texte" rows="3" maxlength="260"></textarea></label>
+          </div>
+          <p class="reply__err" id="pedit-err" hidden></p>
+          <div class="d__actions">
+            <button class="btn btn--primary" type="submit">Enregistrer</button>
+            <button class="btn btn--line" type="button" data-pedit-close>Annuler</button>
+            <button class="btn btn--line btn--danger" type="button" id="pedit-reset">Remettre l'original</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+        <!--super-->
+    <!-- ADMINISTRATEURS (super-administrateur uniquement) -->
+    <section class="view" id="view-admins" hidden>
+      <header class="top">
+        <div><h1>Administrateurs</h1><p class="muted">Les personnes ajoutées reçoivent un e-mail pour créer leur mot de passe. Elles gèrent les devis et les photos du site et voient les statistiques. Google, les API et les administrateurs restent réservés à votre compte.</p></div>
+      </header>
+      <div class="grid2 grid2--b">
+        <article class="card">
+          <header class="card__head"><h2>Ajouter un administrateur</h2></header>
+          <form class="admin-add" id="admin-add">
+            <input type="email" name="email" required placeholder="adresse@exemple.fr" autocomplete="off">
+            <button class="btn btn--primary" type="submit">Ajouter et inviter</button>
+          </form>
+          <p class="reply__err" id="admin-err" hidden></p>
+          <div class="lien" id="admin-lien" hidden><p class="small">L'e-mail d'invitation n'est pas parti. Envoyez vous-même ce lien à la personne (valable 72 h, une seule fois) :</p><input readonly id="admin-lien-url"><button class="btn btn--line" type="button" id="admin-lien-copier">Copier le lien</button></div>
+        </article>
+        <article class="card">
+          <header class="card__head"><h2>Accès actuels</h2></header>
+          <ul class="admins" id="admins-list"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- GOOGLE ET API (super-administrateur uniquement) -->
+    <section class="view" id="view-google" hidden>
+      <header class="top">
+        <div><h1>Google et API</h1><p class="muted">Vous seul voyez cette page. Les autres administrateurs voient les statistiques, sans pouvoir toucher aux réglages.</p></div>
+      </header>
+      <div class="grid2 grid2--b">
+        <article class="card">
+          <header class="card__head"><h2>Réglages</h2></header>
+          <form class="reply reply--flat" id="google-form">
+            <label>Identifiant de mesure Google Analytics<input name="ga_measurement_id" placeholder="G-XXXXXXXXXX" autocomplete="off"><small>Compte les visites sur le site.</small></label>
+            <label>Numéro de propriété Google Analytics<input name="ga4_property_id" inputmode="numeric" placeholder="412345678" autocomplete="off"><small>Affiche les statistiques dans la vue d'ensemble.</small></label>
+            <label>Propriété Search Console<input name="gsc_site_url" placeholder="sc-domain:dtmultiservices.fr" autocomplete="off"><small>Affiche les recherches Google qui amènent des visiteurs.</small></label>
+            <label>Clé du compte de service Google (fichier .json)<input name="cle" type="file" accept=".json,application/json"><small id="google-compte"></small></label>
+            <p class="reply__err" id="google-err" hidden></p>
+            <div class="d__actions"><button class="btn btn--primary" type="submit">Enregistrer et tester</button></div>
+          </form>
+        </article>
+        <article class="card">
+          <header class="card__head"><h2>État des connexions</h2><button class="link" type="button" id="google-tester">Tester</button></header>
+          <ul class="admins" id="google-etat"></ul>
+        </article>
+      </div>
+    </section>
+    <!--/super-->
+      </main>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script>window.DTM_DEMO_STATS={"7":{"ok":true,"demo":true,"kpis":{"visiteurs":{"cur":713,"prev":666},"appels":{"cur":51,"prev":43},"devis":{"cur":0,"prev":0}},"daily":[{"date":"2026-12-16","v":97},{"date":"2026-12-17","v":100},{"date":"2026-12-18","v":85},{"date":"2026-12-19","v":131},{"date":"2026-12-20","v":115},{"date":"2026-12-21","v":94},{"date":"2026-12-22","v":91}],"sources":[{"label":"Recherche Google","v":371},{"label":"Google Maps (fiche)","v":171},{"label":"Accès direct","v":100},{"label":"Réseaux sociaux","v":43},{"label":"Autres sites","v":29}],"queries":[{"q":"serrurier aubervilliers","clics":15,"position":2.1},{"q":"serrurier 93","clics":7,"position":4.8},{"q":"ouverture porte aubervilliers","clics":5,"position":1.6},{"q":"serrurier saint denis","clics":4,"position":6.3},{"q":"changement serrure aubervilliers","clics":3,"position":2.9},{"q":"vitrier aubervilliers","clics":2,"position":3.4}],"queries_source":"Search Console"},"30":{"ok":true,"demo":true,"kpis":{"visiteurs":{"cur":2908,"prev":2532},"appels":{"cur":206,"prev":162},"devis":{"cur":0,"prev":0}},"daily":[{"date":"2026-11-23","v":95},{"date":"2026-11-24","v":98},{"date":"2026-11-25","v":97},{"date":"2026-11-26","v":91},{"date":"2026-11-27","v":71},{"date":"2026-11-28","v":123},{"date":"2026-11-29","v":98},{"date":"2026-11-30","v":94},{"date":"2026-12-01","v":74},{"date":"2026-12-02","v":105},{"date":"2026-12-03","v":104},{"date":"2026-12-04","v":104},{"date":"2026-12-05","v":112},{"date":"2026-12-06","v":104},{"date":"2026-12-07","v":84},{"date":"2026-12-08","v":75},{"date":"2026-12-09","v":74},{"date":"2026-12-10","v":87},{"date":"2026-12-11","v":84},{"date":"2026-12-12","v":117},{"date":"2026-12-13","v":101},{"date":"2026-12-14","v":100},{"date":"2026-12-15","v":103},{"date":"2026-12-16","v":97},{"date":"2026-12-17","v":100},{"date":"2026-12-18","v":85},{"date":"2026-12-19","v":131},{"date":"2026-12-20","v":115},{"date":"2026-12-21","v":94},{"date":"2026-12-22","v":91}],"sources":[{"label":"Recherche Google","v":1512},{"label":"Google Maps (fiche)","v":698},{"label":"Accès direct","v":407},{"label":"Réseaux sociaux","v":174},{"label":"Autres sites","v":116}],"queries":[{"q":"serrurier aubervilliers","clics":64,"position":2.1},{"q":"serrurier 93","clics":31,"position":4.8},{"q":"ouverture porte aubervilliers","clics":22,"position":1.6},{"q":"serrurier saint denis","clics":18,"position":6.3},{"q":"changement serrure aubervilliers","clics":12,"position":2.9},{"q":"vitrier aubervilliers","clics":9,"position":3.4}],"queries_source":"Search Console"},"90":{"ok":true,"demo":true,"kpis":{"visiteurs":{"cur":7746,"prev":4859},"appels":{"cur":550,"prev":311},"devis":{"cur":0,"prev":0}},"daily":[{"date":"2026-09-24","v":72},{"date":"2026-09-25","v":75},{"date":"2026-09-26","v":73},{"date":"2026-09-27","v":78},{"date":"2026-09-28","v":69},{"date":"2026-09-29","v":60},{"date":"2026-09-30","v":70},{"date":"2026-10-01","v":71},{"date":"2026-10-02","v":60},{"date":"2026-10-03","v":66},{"date":"2026-10-04","v":100},{"date":"2026-10-05","v":81},{"date":"2026-10-06","v":80},{"date":"2026-10-07","v":70},{"date":"2026-10-08","v":85},{"date":"2026-10-09","v":69},{"date":"2026-10-10","v":100},{"date":"2026-10-11","v":102},{"date":"2026-10-12","v":76},{"date":"2026-10-13","v":81},{"date":"2026-10-14","v":87},{"date":"2026-10-15","v":68},{"date":"2026-10-16","v":61},{"date":"2026-10-17","v":91},{"date":"2026-10-18","v":76},{"date":"2026-10-19","v":76},{"date":"2026-10-20","v":60},{"date":"2026-10-21","v":91},{"date":"2026-10-22","v":70},{"date":"2026-10-23","v":88},{"date":"2026-10-24","v":86},{"date":"2026-10-25","v":101},{"date":"2026-10-26","v":70},{"date":"2026-10-27","v":79},{"date":"2026-10-28","v":89},{"date":"2026-10-29","v":81},{"date":"2026-10-30","v":74},{"date":"2026-10-31","v":112},{"date":"2026-11-01","v":85},{"date":"2026-11-02","v":83},{"date":"2026-11-03","v":81},{"date":"2026-11-04","v":72},{"date":"2026-11-05","v":68},{"date":"2026-11-06","v":74},{"date":"2026-11-07","v":109},{"date":"2026-11-08","v":82},{"date":"2026-11-09","v":67},{"date":"2026-11-10","v":65},{"date":"2026-11-11","v":100},{"date":"2026-11-12","v":80},{"date":"2026-11-13","v":93},{"date":"2026-11-14","v":94},{"date":"2026-11-15","v":86},{"date":"2026-11-16","v":76},{"date":"2026-11-17","v":66},{"date":"2026-11-18","v":67},{"date":"2026-11-19","v":97},{"date":"2026-11-20","v":74},{"date":"2026-11-21","v":110},{"date":"2026-11-22","v":111},{"date":"2026-11-23","v":95},{"date":"2026-11-24","v":98},{"date":"2026-11-25","v":97},{"date":"2026-11-26","v":91},{"date":"2026-11-27","v":71},{"date":"2026-11-28","v":123},{"date":"2026-11-29","v":98},{"date":"2026-11-30","v":94},{"date":"2026-12-01","v":74},{"date":"2026-12-02","v":105},{"date":"2026-12-03","v":104},{"date":"2026-12-04","v":104},{"date":"2026-12-05","v":112},{"date":"2026-12-06","v":104},{"date":"2026-12-07","v":84},{"date":"2026-12-08","v":75},{"date":"2026-12-09","v":74},{"date":"2026-12-10","v":87},{"date":"2026-12-11","v":84},{"date":"2026-12-12","v":117},{"date":"2026-12-13","v":101},{"date":"2026-12-14","v":100},{"date":"2026-12-15","v":103},{"date":"2026-12-16","v":97},{"date":"2026-12-17","v":100},{"date":"2026-12-18","v":85},{"date":"2026-12-19","v":131},{"date":"2026-12-20","v":115},{"date":"2026-12-21","v":94},{"date":"2026-12-22","v":91}],"sources":[{"label":"Recherche Google","v":4028},{"label":"Google Maps (fiche)","v":1859},{"label":"Accès direct","v":1084},{"label":"Réseaux sociaux","v":465},{"label":"Autres sites","v":310}],"queries":[{"q":"serrurier aubervilliers","clics":192,"position":2.1},{"q":"serrurier 93","clics":93,"position":4.8},{"q":"ouverture porte aubervilliers","clics":66,"position":1.6},{"q":"serrurier saint denis","clics":54,"position":6.3},{"q":"changement serrure aubervilliers","clics":36,"position":2.9},{"q":"vitrier aubervilliers","clics":27,"position":3.4}],"queries_source":"Search Console"}};</script><script src="demo-api.js"></script><script src="../assets/js/admin.js?v=8"></script>
+</body>
+</html>
