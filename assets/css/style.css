@@ -393,3 +393,6 @@ section[id]{scroll-margin-top:76px}
 }
 @media (max-width:620px){.marques ul{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:400px){.header__in>.btn--call{padding:11px 12px;font-size:13px;gap:7px}.burger{padding:11px 12px;font-size:13px}.header__in{gap:8px}}
+
+/* ===== v12 : certification A2P, avec les marques ===== */
+.marques .a2p{display:block;width:250px;max-width:100%;height:auto;margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px}
