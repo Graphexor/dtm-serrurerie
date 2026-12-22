@@ -18,7 +18,7 @@ $csrf = csrf_token();
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/admin.css?v=7">
+<link rel="stylesheet" href="../assets/css/admin.css?v=8">
 </head>
 <body>
 
@@ -36,16 +36,21 @@ $csrf = csrf_token();
         <svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/><circle cx="16" cy="9" r="1.5"/></svg>Photos du site
       </button>
       <?php if (is_super_admin()): ?>
+      <!--super-->
       <button class="side__link" data-view="admins">
         <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>Administrateurs
       </button>
-      <?php endif; ?>
+      <button class="side__link" data-view="google">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Google et API
+      </button>
       <a class="side__link" href="https://analytics.google.com/" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Google Analytics ↗
       </a>
       <a class="side__link" href="https://search.google.com/search-console" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search Console ↗
       </a>
+      <!--/super-->
+      <?php endif; ?>
       <a class="side__link" href="../" target="_blank">
         <svg viewBox="0 0 24 24"><path d="M3 12 12 3l9 9M5 10v10h14V10"/></svg>Voir le site ↗
       </a>
@@ -75,7 +80,7 @@ $csrf = csrf_token();
 
       <div class="demo-note" id="demo-note" hidden>
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>
-        <span id="demo-text"><b>Données de démonstration</b> pour les visites et les appels : Google Analytics n'est pas encore relié (voir le guide de mise en ligne). Le nombre de devis, lui, est réel.</span>
+        <span id="demo-text"><b>Données de démonstration</b> pour les visites et les appels : Google Analytics n'est pas encore relié. Le nombre de devis, lui, est réel.</span>
       </div>
 
       <div class="kpis" id="kpis"></div>
@@ -145,10 +150,11 @@ $csrf = csrf_token();
       </dialog>
     </section>
     <?php if (is_super_admin()): ?>
+    <!--super-->
     <!-- ADMINISTRATEURS (super-administrateur uniquement) -->
     <section class="view" id="view-admins" hidden>
       <header class="top">
-        <div><h1>Administrateurs</h1><p class="muted">Les personnes ajoutées reçoivent un e-mail pour créer leur mot de passe. Elles voient les devis et les statistiques, mais ne peuvent pas gérer les administrateurs.</p></div>
+        <div><h1>Administrateurs</h1><p class="muted">Les personnes ajoutées reçoivent un e-mail pour créer leur mot de passe. Elles gèrent les devis et les photos du site et voient les statistiques. Google, les API et les administrateurs restent réservés à votre compte.</p></div>
       </header>
       <div class="grid2 grid2--b">
         <article class="card">
@@ -158,6 +164,7 @@ $csrf = csrf_token();
             <button class="btn btn--primary" type="submit">Ajouter et inviter</button>
           </form>
           <p class="reply__err" id="admin-err" hidden></p>
+          <div class="lien" id="admin-lien" hidden><p class="small">L'e-mail d'invitation n'est pas parti. Envoyez vous-même ce lien à la personne (valable 72 h, une seule fois) :</p><input readonly id="admin-lien-url"><button class="btn btn--line" type="button" id="admin-lien-copier">Copier le lien</button></div>
         </article>
         <article class="card">
           <header class="card__head"><h2>Accès actuels</h2></header>
@@ -165,11 +172,36 @@ $csrf = csrf_token();
         </article>
       </div>
     </section>
+
+    <!-- GOOGLE ET API (super-administrateur uniquement) -->
+    <section class="view" id="view-google" hidden>
+      <header class="top">
+        <div><h1>Google et API</h1><p class="muted">Vous seul voyez cette page. Les autres administrateurs voient les statistiques, sans pouvoir toucher aux réglages.</p></div>
+      </header>
+      <div class="grid2 grid2--b">
+        <article class="card">
+          <header class="card__head"><h2>Réglages</h2></header>
+          <form class="reply reply--flat" id="google-form">
+            <label>Identifiant de mesure Google Analytics<input name="ga_measurement_id" placeholder="G-XXXXXXXXXX" autocomplete="off"><small>Compte les visites sur le site.</small></label>
+            <label>Numéro de propriété Google Analytics<input name="ga4_property_id" inputmode="numeric" placeholder="412345678" autocomplete="off"><small>Affiche les statistiques dans la vue d'ensemble.</small></label>
+            <label>Propriété Search Console<input name="gsc_site_url" placeholder="sc-domain:dtmultiservices.fr" autocomplete="off"><small>Affiche les recherches Google qui amènent des visiteurs.</small></label>
+            <label>Clé du compte de service Google (fichier .json)<input name="cle" type="file" accept=".json,application/json"><small id="google-compte"></small></label>
+            <p class="reply__err" id="google-err" hidden></p>
+            <div class="d__actions"><button class="btn btn--primary" type="submit">Enregistrer et tester</button></div>
+          </form>
+        </article>
+        <article class="card">
+          <header class="card__head"><h2>État des connexions</h2><button class="link" type="button" id="google-tester">Tester</button></header>
+          <ul class="admins" id="google-etat"></ul>
+        </article>
+      </div>
+    </section>
+    <!--/super-->
     <?php endif; ?>
   </main>
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="../assets/js/admin.js?v=7"></script>
+<script src="../assets/js/admin.js?v=8"></script>
 </body>
 </html>

@@ -15,6 +15,13 @@ if (!is_file(APP_DIR . '/config.php')) {
 }
 $GLOBALS['CFG'] = require APP_DIR . '/config.php';
 
+// Réglages Google saisis par le super-administrateur dans l'espace admin (prioritaires sur config.php)
+const REGLAGES_JSON = DATA_DIR . '/reglages.json';
+if (is_file(REGLAGES_JSON)) {
+    $r = json_decode((string)file_get_contents(REGLAGES_JSON), true);
+    if (is_array($r)) $GLOBALS['CFG'] = array_intersect_key($r, array_flip(['ga_measurement_id', 'ga4_property_id', 'gsc_site_url'])) + $GLOBALS['CFG'];
+}
+
 function cfg(string $key, $default = null) { return $GLOBALS['CFG'][$key] ?? $default; }
 
 if (!is_dir(DATA_DIR)) { mkdir(DATA_DIR, 0750, true); }

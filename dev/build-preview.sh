@@ -32,11 +32,16 @@ curl -s -b "$JAR" "$B/admin/" \
   | sed "s#$MAIL#vous@exemple.fr#g; s#>DJ<#>VO<#" \
   | sed 's#<form method="post" action="logout.php">.*</form>#<a class="side__logout" href="../">Quitter la démo</a>#' \
   | sed "s#<script src=\"../assets/js/admin.js#<script>window.DTM_DEMO_STATS=$STATS;</script><script src=\"demo-api.js\"></script><script src=\"../assets/js/admin.js#" \
-  | sed 's#Google Analytics n.est pas encore relié (voir le guide de mise en ligne). Le nombre de devis, lui, est réel.#une fois le site en ligne, ces chiffres viendront de votre Google Analytics.#' \
+  | sed 's#Google Analytics n.est pas encore relié. Le nombre de devis, lui, est réel.#une fois le site en ligne, ces chiffres viendront de votre Google Analytics.#' \
   | sed 's#<body>#<body><div style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:99;background:\#FFB547;color:\#070A1C;font:700 13px Manrope,sans-serif;padding:6px 14px;border-radius:0 0 10px 10px">Démonstration : données fictives. Sur le site en ligne, l\x27accès est protégé par mot de passe.</div>#' \
   > "$OUT/admin/index.html"
+# /admin-super/ = vue du super-administrateur ; /admin/ = vue d'un administrateur normal (l'artisan)
+mkdir -p "$OUT/admin-super" && cp "$OUT/admin/index.html" "$OUT/admin-super/index.html"
+sed -i -e '/<!--super-->/,/<!--\/super-->/d' -e 's#vous@exemple.fr#artisan@exemple.fr#g; s#>VO<#>AR<#; s#Super-administrateur#Administrateur#g' "$OUT/admin/index.html"
+! grep -q 'view-google\|view-admins\|analytics.google.com' "$OUT/admin/index.html" || { echo "Échec : la vue normale montre des réglages réservés" >&2; exit 1; }
 grep -q 'DTM_DEMO_STATS' "$OUT/admin/index.html" || { echo "Échec : connexion locale à l'espace artisan impossible" >&2; exit 1; }
 cat "$PHOTOS" "$ROOT/dev/preview/demo-api.js" > "$OUT/admin/demo-api.js"
+cp "$OUT/admin/demo-api.js" "$OUT/admin-super/demo-api.js"
 
 # --- Chemins, noindex, formulaire ---
 find "$OUT" -name '*.html' -print0 | while IFS= read -r -d '' f; do
@@ -44,6 +49,7 @@ find "$OUT" -name '*.html' -print0 | while IFS= read -r -d '' f; do
   sed -i 's#<head>#<head>\n<meta name="robots" content="noindex, nofollow">#' "$f"
 done
 sed -i "s#fetch('/api/devis.php', { method: 'POST', body: data })#Promise.resolve({ json: function () { return { ok: false, erreur: 'Version de démonstration : le formulaire sera actif sur le site final.' }; } })#" "$OUT/assets/js/main.js"
+sed -i "s#fetch('/api/mesure.php').then(function (r) { return r.json(); })#Promise.resolve({})#" "$OUT/assets/js/main.js"
 grep -q 'Version de démonstration' "$OUT/assets/js/main.js" || { echo "Échec : formulaire non désactivé" >&2; exit 1; }
 printf 'User-agent: *\nDisallow: /\n' > "$OUT/robots.txt"
 touch "$OUT/.nojekyll"

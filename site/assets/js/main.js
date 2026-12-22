@@ -2,9 +2,6 @@
  * DTM Multiservices – scripts du site public
  * ========================================================= */
 
-// Identifiant de mesure Google Analytics 4 : remplacer par le vrai (G-…)
-var GA_ID = 'G-XXXXXXXXXX';
-
 /* ---------- Consentement cookies (obligatoire en France pour Google Analytics) ----------
  * Google Analytics n'est chargé QU'APRÈS acceptation. Choix mémorisé 13 mois maximum. */
 var CONSENT_KEY = 'dtm_consent';
@@ -22,8 +19,12 @@ function setConsent(v) {
 }
 
 function loadGA() {
-  if (window.__gaLoaded || GA_ID.indexOf('XXXX') !== -1) return;
+  if (window.__gaLoaded) return;
   window.__gaLoaded = true;
+  // L'identifiant (G-…) se règle dans l'espace admin, page « Google et API »
+  fetch('/api/mesure.php').then(function (r) { return r.json(); }).then(function (j) { if (j.id) startGA(j.id); }).catch(function () {});
+}
+function startGA(GA_ID) {
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { dataLayer.push(arguments); };
   gtag('js', new Date());
@@ -82,7 +83,7 @@ if (burger) {
 /* ---------- Suivi des clics "Appeler" (si Analytics accepté) ---------- */
 document.querySelectorAll('[data-track]').forEach(function (el) {
   el.addEventListener('click', function () {
-    if (typeof window.gtag === 'function') gtag('event', 'clic_telephone', { emplacement: el.dataset.track });
+    if (typeof window.gtag === 'function') gtag('event', el.href.indexOf('https://wa.me/') === 0 ? 'clic_whatsapp' : 'clic_telephone', { emplacement: el.dataset.track });
   });
 });
 

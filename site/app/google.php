@@ -27,10 +27,12 @@ function http_json(string $method, string $url, ?array $body, array $headers = [
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
-            CURLOPT_HTTPHEADER => $headers, CURLOPT_POSTFIELDS => $payload,
+            CURLOPT_HTTPHEADER => $headers,
         ]);
+        if ($payload !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
         $res = curl_exec($ch);
         $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        if ($res === false) throw new RuntimeException('Google injoignable : ' . curl_error($ch));
         curl_close($ch);
     } else {
         $ctx = stream_context_create(['http' => [
@@ -191,5 +193,60 @@ function demo_stats(int $days, array $devis): array {
             [['serrurier aubervilliers', 64, 2.1], ['serrurier 93', 31, 4.8], ['ouverture porte aubervilliers', 22, 1.6],
              ['serrurier saint denis', 18, 6.3], ['changement serrure aubervilliers', 12, 2.9], ['vitrier aubervilliers', 9, 3.4]]),
         'queries_source' => 'Search Console',
+    ];
+}
+
+/* ---------- Réglages (super-administrateur uniquement) ---------- */
+function google_key_file(): string { return (string)cfg('google_service_account') ?: DATA_DIR . '/google-service-account.json'; }
+
+/** Réglages affichés dans l'espace admin. La clé privée n'est jamais renvoyée. */
+function google_settings(): array {
+    $f = google_key_file();
+    $sa = is_file($f) ? json_decode((string)file_get_contents($f), true) : null;
+    return [
+        'ga_measurement_id' => (string)cfg('ga_measurement_id', ''),
+        'ga4_property_id'   => (string)cfg('ga4_property_id', ''),
+        'gsc_site_url'      => (string)cfg('gsc_site_url', ''),
+        'compte'            => is_array($sa) ? ($sa['client_email'] ?? null) : null,
+    ];
+}
+
+/** Vérifie puis enregistre. Renvoie un message d'erreur ou null. */
+function google_save(array $in, ?array $up): ?string {
+    $v = [];
+    foreach (['ga_measurement_id', 'ga4_property_id', 'gsc_site_url'] as $k) $v[$k] = clean_line($in[$k] ?? '', 200);
+    $v['ga_measurement_id'] = strtoupper($v['ga_measurement_id']);
+    if ($v['ga_measurement_id'] !== '' && !preg_match('/^G-[A-Z0-9]{6,14}$/', $v['ga_measurement_id'])) return "L'identifiant de mesure doit ressembler à G-ABC123DEF4.";
+    if ($v['ga4_property_id'] !== '' && !preg_match('/^\d{6,14}$/', $v['ga4_property_id'])) return "Le numéro de propriété ne contient que des chiffres (ex. 412345678), ce n'est pas le G-…";
+    if ($v['gsc_site_url'] !== '' && !preg_match('~^(sc-domain:[a-z0-9.-]+\.[a-z]{2,}|https?://[a-z0-9.-]+\.[a-z]{2,}/)$~i', $v['gsc_site_url'])) return 'Adresse Search Console attendue : sc-domain:dtmultiservices.fr ou https://www.dtmultiservices.fr/';
+
+    if ($up && ($up['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+        if ($up['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($up['tmp_name']) || $up['size'] > 20000) return "Le fichier de clé n'est pas valide.";
+        $sa = json_decode((string)file_get_contents($up['tmp_name']), true);
+        if (!is_array($sa) || ($sa['type'] ?? '') !== 'service_account' || !is_string($sa['client_email'] ?? null)
+            || !str_ends_with($sa['client_email'], '.gserviceaccount.com') || !is_string($sa['private_key'] ?? null)
+            || !openssl_pkey_get_private($sa['private_key'])) return "Ce fichier n'est pas une clé de compte de service Google (fichier .json).";
+        if (!photos_write(google_key_file(), (string)json_encode($sa, JSON_UNESCAPED_SLASHES))) return "Enregistrement de la clé impossible (droits d'écriture du dossier app/data).";
+        @chmod(google_key_file(), 0600);
+    }
+    if (!photos_write(REGLAGES_JSON, (string)json_encode($v, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))) return "Enregistrement impossible (droits d'écriture du dossier app/data).";
+    $GLOBALS['CFG'] = $v + $GLOBALS['CFG'];
+    foreach (['google-token.json', 'cache-stats-7.json', 'cache-stats-30.json', 'cache-stats-90.json'] as $f) @unlink(DATA_DIR . '/' . $f);
+    return null;
+}
+
+/** Essaie réellement chaque service. */
+function google_test(): array {
+    $cle = is_file(google_key_file());
+    $essai = function (string $nom, bool $regle, callable $f) use ($cle): array {
+        if (!$regle) return ['nom' => $nom, 'ok' => false, 'detail' => 'Pas encore réglé'];
+        if (!$cle) return ['nom' => $nom, 'ok' => false, 'detail' => 'Il manque la clé du compte de service'];
+        try { $f(); return ['nom' => $nom, 'ok' => true, 'detail' => 'Connecté']; }
+        catch (Throwable $e) { return ['nom' => $nom, 'ok' => false, 'detail' => $e->getMessage()]; }
+    };
+    return [
+        ['nom' => 'Suivi des visites sur le site', 'ok' => cfg('ga_measurement_id', '') !== '', 'detail' => cfg('ga_measurement_id', '') !== '' ? 'Actif (après accord du visiteur)' : 'Pas encore réglé'],
+        $essai('Google Analytics', (bool)cfg('ga4_property_id'), fn() => ga_report(['dateRanges' => [['startDate' => '1daysAgo', 'endDate' => 'today']], 'metrics' => [['name' => 'activeUsers']]])),
+        $essai('Search Console', (bool)cfg('gsc_site_url'), fn() => http_json('GET', 'https://www.googleapis.com/webmasters/v3/sites/' . rawurlencode((string)cfg('gsc_site_url')), null, ['Authorization: Bearer ' . google_token()])),
     ];
 }

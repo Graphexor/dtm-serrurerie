@@ -11,8 +11,9 @@
   ];
   var admins = [
     { email: 'vous@exemple.fr', created_at: ago(400), added_by: null, actif: true, super: true },
-    { email: 'associe@exemple.fr', created_at: ago(100), added_by: 'vous@exemple.fr', actif: false, super: false }
+    { email: 'artisan@exemple.fr', created_at: ago(100), added_by: 'vous@exemple.fr', actif: true, super: false }
   ];
+  var google = { ga_measurement_id: '', ga4_property_id: '', gsc_site_url: 'sc-domain:dtmultiservices.fr', compte: null };
   var photos = (window.DTM_DEMO_PHOTOS || {}).photos || [], origine = JSON.parse(JSON.stringify(photos));
   function photo(id) { return photos.filter(function (p) { return p.id === id; })[0]; }
   function find(id) { return devis.filter(function (d) { return d.id === id; })[0]; }
@@ -46,6 +47,15 @@
       case 'photo_origine':
         photos = photos.map(function (x) { return x.id === body.id ? JSON.parse(JSON.stringify(origine.filter(function (o) { return o.id === x.id; })[0])) : x; });
         return reply({ ok: true });
+      case 'google': return reply({ ok: true, reglages: google });
+      case 'google_enregistrer':
+        ['ga_measurement_id', 'ga4_property_id', 'gsc_site_url'].forEach(function (k) { google[k] = opt.body.get(k); });
+        if (opt.body.get('cle')) google.compte = 'exemple@demo.iam.gserviceaccount.com';
+        return reply({ ok: true, reglages: google });
+      case 'google_tester':
+        return reply({ ok: true, tests: [['Suivi des visites sur le site', google.ga_measurement_id], ['Google Analytics', google.ga4_property_id && google.compte], ['Search Console', google.gsc_site_url && google.compte]].map(function (t) {
+          return { nom: t[0], ok: !!t[1], detail: t[1] ? 'Connecté (démonstration)' : 'Pas encore réglé' };
+        }) });
       case 'admins': return reply({ ok: true, admins: admins });
       case 'admin_ajouter':
         admins.push({ email: body.email, created_at: ago(0), added_by: 'vous@exemple.fr', actif: false, super: false });

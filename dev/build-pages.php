@@ -16,7 +16,7 @@ const SITE  = 'https://www.dtmultiservices.fr';
 const TEL   = '07 78 93 98 45';
 const TEL_I = '+33778939845';
 const MAIL  = 'depannetoutmultiservices@gmail.com';
-const VER   = '12';                              // version des fichiers CSS/JS (cache)
+const VER   = '13';                              // version des fichiers CSS/JS (cache)
 
 $OUT      = __DIR__ . '/../site';
 $VILLES   = require __DIR__ . '/villes.php';
@@ -213,21 +213,23 @@ function devisForm(string $ville = ''): string {
         <label><input type="radio" name="delai" value="Pas pressé"><span>Pas pressé</span></label>
       </fieldset>
       <label>Votre message<textarea name="message" rows="4" placeholder="Ex. : porte d\'entrée en bois, serrure 3 points qui bloque…"></textarea></label>
-      <label class="check"><input type="checkbox" name="rgpd" value="1" required> J\'accepte que mes données soient utilisées uniquement pour traiter ma demande de devis (<a href="/confidentialite/">en savoir plus</a>).</label>
-      <button class="btn btn--primary btn--lg btn--block" type="submit">Recevoir mon devis offert</button>
+      <label class="check"><input type="checkbox" name="rgpd" value="1" required><span>J\'accepte que mes données soient utilisées uniquement pour traiter ma demande de devis (<a href="/confidentialite/">en savoir plus</a>).</span></label>
+      <button class="btn btn--primary btn--lg btn--block" type="submit">Je souhaite un devis</button>
       <p class="form__ok" role="status" hidden>Merci ! Votre demande est bien reçue. Nous vous rappelons très vite.</p>
       <p class="form__ko" role="alert" hidden></p>
     </form>';
 }
 
 function devisSection(string $titre, string $ville = '', string $track = ''): string {
+    $wa = 'https://wa.me/' . ltrim(TEL_I, '+') . '?text=' . rawurlencode('Bonjour, je souhaite un devis' . ($ville !== '' ? " à $ville" : '') . '. Voici mes photos ou vidéos :');
     return '<section class="section" id="devis">
   <div class="wrap devis">
     <div class="devis__intro">
-      <p class="eyebrow eyebrow--dark">Devis offert</p>
+      <p class="eyebrow eyebrow--dark">Devis</p>
       <h2>' . $titre . '</h2>
-      <p>Décrivez votre besoin : nous vous rappelons avec un prix clair, offert et sans engagement. Pour une urgence (porte claquée, effraction), appelez directement, c\'est le plus rapide.</p>
+      <p>Décrivez votre besoin : nous vous rappelons avec un prix clair, sans engagement. Pour une urgence (porte claquée, effraction), appelez directement, c\'est le plus rapide.</p>
       <a class="call-card" href="tel:' . TEL_I . '" data-track="tel_devis' . $track . '"><span>Urgence</span><b>' . TEL . '</b><small>24h/24 · 7j/7</small></a>
+      <a class="wa-card" href="' . h($wa) . '" target="_blank" rel="noopener" data-track="whatsapp_devis' . $track . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M8.8 8.2c.3-.4.9-.4 1.1 0l.7 1.5c.1.3 0 .6-.2.8l-.5.6c.6 1.300 1.600 2.200 2.900 2.800l.6-.6c.2-.2.5-.3.8-.2l1.500.7c.4.2.5.7.2 1.100-.5.8-1.400 1.200-2.300 1-2.900-.7-5-2.800-5.700-5.600-.2-.8.2-1.600.9-2.100z"/></svg><span><b>Envoyer photos ou vidéos</b><small>Sur WhatsApp : montrez-nous la serrure, la porte ou la vitre</small></span></a>
       <p class="devis__mail">Ou par e-mail : <a href="mailto:' . MAIL . '">' . MAIL . '</a></p>
     </div>
     ' . devisForm($ville) . '
@@ -264,7 +266,7 @@ function pcard(array $p): string {
     $tag = isset($p[3]) ? '<span class="tag">' . h($p[3]) . '</span>' : '';
     if ($photo === null) {
         return '<article class="pcard pcard--text"><div class="pcard__b">' . $tag . '<h3>' . h($titre) . '</h3><p>' . h($texte) . '</p>'
-             . '<a class="pcard__link" href="#devis">Demander un devis offert →</a></div></article>';
+             . '<a class="pcard__link" href="#devis">Demander un devis →</a></div></article>';
     }
     return '<article class="pcard"><div class="pcard__img">' . img($photo, $PHOTOS[$photo]) . $tag . '</div>'
          . '<div class="pcard__b"><h3 data-t="' . $photo . '">' . h($titre) . '</h3><p data-x="' . $photo . '">' . h($texte) . '</p></div></article>';
@@ -724,6 +726,7 @@ Directeur de la publication : ' . todo('nom et prénom du dirigeant') . '</p>
 
 <h2>Quelles données et pourquoi ?</h2>
 <p>Quand vous demandez un devis, nous recevons : votre nom, votre téléphone, votre e-mail (facultatif), votre ville, le type d\'intervention et votre message. Ces données servent <strong>uniquement</strong> à vous recontacter et à établir votre devis. Elles ne sont jamais vendues ni utilisées pour de la publicité.</p>
+<p>Si vous préférez nous écrire sur WhatsApp, vos messages, photos et vidéos passent par ce service, selon ses propres règles de confidentialité.</p>
 <p>Base légale : les mesures précontractuelles prises à votre demande (article 6.1.b du RGPD).</p>
 
 <h2>Combien de temps ?</h2>

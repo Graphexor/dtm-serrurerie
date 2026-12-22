@@ -17,7 +17,10 @@ $STATUTS = ['nouveau', 'repondu', 'accepte', 'refuse'];
 switch ($action) {
 
     case 'stats':
-        json_out(['ok' => true] + dashboard_stats((int)($_GET['range'] ?? 30)));
+        $s = dashboard_stats((int)($_GET['range'] ?? 30));
+        // Le détail technique de Google ne concerne que le super-administrateur
+        if (isset($s['erreur']) && !is_super_admin()) $s['erreur'] = 'Statistiques momentanément indisponibles : données de démonstration affichées.';
+        json_out(['ok' => true] + $s);
 
     case 'devis':
         $rows = db()->query('SELECT * FROM devis ORDER BY created_at DESC LIMIT 500')->fetchAll();
@@ -103,6 +106,22 @@ switch ($action) {
         if ($err) json_out(['ok' => false, 'erreur' => $err], 500);
         json_out(['ok' => true, 'photo' => photos_list()[$id]]);
 
+    /* ----- Google et API (réservé au super-administrateur) ----- */
+    case 'google':
+        if (!is_super_admin()) json_out(['ok' => false, 'erreur' => 'Réservé au super-administrateur'], 403);
+        json_out(['ok' => true, 'reglages' => google_settings()]);
+
+    case 'google_enregistrer':
+        if (!$isPost) json_out(['ok' => false], 405);
+        if (!is_super_admin()) json_out(['ok' => false, 'erreur' => 'Réservé au super-administrateur'], 403);
+        $err = google_save($_POST, $_FILES['cle'] ?? null);
+        if ($err) json_out(['ok' => false, 'erreur' => $err], 422);
+        json_out(['ok' => true, 'reglages' => google_settings()]);
+
+    case 'google_tester':
+        if (!is_super_admin()) json_out(['ok' => false, 'erreur' => 'Réservé au super-administrateur'], 403);
+        json_out(['ok' => true, 'tests' => google_test()]);
+
     /* ----- Administrateurs (réservé au super-administrateur) ----- */
     case 'moi':
         json_out(['ok' => true, 'email' => current_admin(), 'super' => is_super_admin()]);
@@ -125,11 +144,12 @@ switch ($action) {
         // Invitation : lien pour créer son mot de passe (valable 72 h)
         $lien = create_password_link($email, 72 * 3600);
         $sent = send_mail($email, 'Invitation – Espace artisan DTM Multiservices',
-            "Bonjour,\n\n" . current_admin() . " vous a donné accès à l'espace artisan du site DTM Multiservices (demandes de devis et statistiques).\n\n"
+            "Bonjour,\n\n" . current_admin() . " vous a donné accès à l'espace artisan du site DTM Multiservices (demandes de devis, photos du site et statistiques).\n\n"
             . "Pour créer votre mot de passe, ouvrez ce lien (valable 72 heures, utilisable une seule fois) :\n\n$lien\n\n"
             . "Si le lien a expiré, utilisez « Créer ou réinitialiser mon mot de passe » sur la page de connexion :\n"
             . rtrim((string)cfg('site_url'), '/') . "/admin/login.php\n");
-        json_out(['ok' => true, 'invitation' => $sent]);
+        // Si l'e-mail n'est pas parti, le super-administrateur peut transmettre le lien lui-même
+        json_out(['ok' => true, 'invitation' => $sent, 'lien' => $sent ? null : $lien]);
 
     case 'admin_retirer':
         if (!$isPost) json_out(['ok' => false], 405);

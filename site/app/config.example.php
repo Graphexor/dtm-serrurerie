@@ -9,7 +9,8 @@ return [
     'site_url' => 'https://www.dtmultiservices.fr',
 
     // --- Accès à l'espace artisan ---
-    // Super-administrateur : le SEUL qui peut ajouter ou retirer des administrateurs.
+    // Super-administrateur : le SEUL qui peut ajouter ou retirer des administrateurs,
+    // et le SEUL qui voit et règle Google Analytics, Search Console et les clés d'API.
     // Il crée son mot de passe lui-même via « Créer ou réinitialiser mon mot de passe » (lien reçu par e-mail).
     'super_admin_email' => '',
 
@@ -35,6 +36,9 @@ return [
     'smtp_pass'   => '',
 
     // --- Google Analytics 4 et Search Console ---
+    // Le plus simple : laisser vide ici et tout régler dans l'espace admin, page « Google et API ».
+    // Identifiant de mesure du site (G-XXXXXXXXXX)
+    'ga_measurement_id' => '',
     // Identifiant de la propriété GA4 (nombre, ex. 412345678) — PAS le "G-XXXX"
     'ga4_property_id' => '',
     // URL de la propriété Search Console, ex. 'https://www.dtmultiservices.fr/' ou 'sc-domain:dtmultiservices.fr'

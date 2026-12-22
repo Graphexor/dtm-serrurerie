@@ -52,11 +52,18 @@ Le site est réglé sur `www.dtmultiservices.fr`. Si le domaine change un jour :
 
 ## 5. Administrateurs
 
-Dans l'espace artisan, le menu **Administrateurs** n'apparaît que pour le super-administrateur.
+Il y a deux types de comptes :
 
-- **Ajouter** : saisissez l'adresse e-mail de la personne. Elle reçoit une invitation avec un lien pour créer son mot de passe (valable 72 h ; ensuite, elle peut utiliser « Créer ou réinitialiser mon mot de passe »).
+| | Super-administrateur | Administrateur (l'artisan) |
+|---|---|---|
+| Devis, photos du site, statistiques | oui | oui |
+| Google Analytics, Search Console, clés d'API | oui | non |
+| Ajouter ou retirer un administrateur | oui | non |
+
+Les menus **Administrateurs** et **Google et API** n'apparaissent que pour le super-administrateur, et le serveur refuse ces actions à tout autre compte.
+
+- **Ajouter** : saisissez l'adresse e-mail de la personne. Elle reçoit une invitation avec un lien pour créer son mot de passe (valable 72 h ; ensuite, elle peut utiliser « Créer ou réinitialiser mon mot de passe »). Si l'e-mail ne part pas, le lien s'affiche à l'écran pour que vous l'envoyiez vous-même.
 - **Retirer** : l'accès est coupé immédiatement, même si la personne est connectée.
-- Les administrateurs ajoutés voient les devis et les statistiques et peuvent répondre aux clients, mais ne peuvent pas gérer les administrateurs.
 - Le super-administrateur ne peut pas être retiré. Pour le changer, modifiez `super_admin_email` dans `app/config.php`.
 
 **Sécurité.** Les mots de passe sont stockés chiffrés. Après 5 essais ratés, les connexions sont bloquées 15 minutes. Les sessions expirent après 8 h. Les liens de mot de passe ne sont utilisables qu'une fois. La page de mot de passe ne dit jamais si une adresse est administrateur ou non. Les actions sont protégées contre les requêtes forgées (jeton CSRF).
@@ -71,22 +78,22 @@ Dans l'espace artisan, le menu **Photos du site** montre toutes les photos, clas
 ## 6. Google Analytics 4 (suivi des visites)
 
 1. Sur [analytics.google.com](https://analytics.google.com), créez une propriété GA4 et un flux « Web ».
-2. Copiez l'**ID de mesure** (`G-…`) et remplacez `G-XXXXXXXXXX` dans `site/assets/js/main.js` (ligne `var GA_ID`). C'est le seul endroit.
+2. Copiez l'**ID de mesure** (`G-…`) et collez-le dans l'espace admin, page **Google et API**.
 3. **Bandeau cookies** : conformément aux règles de la CNIL, Google Analytics ne se charge qu'après un clic sur « Accepter ». Le choix est gardé 13 mois. Le lien « Gérer les cookies » du pied de page permet de changer d'avis.
-4. Le site envoie deux événements : `clic_telephone` (clic sur un bouton Appeler) et `demande_devis`. Dans GA4 (Administration → Événements), marquez-les comme **événements clés**.
+4. Le site envoie trois événements : `clic_telephone` (bouton Appeler), `clic_whatsapp` (bouton WhatsApp) et `demande_devis`. Dans GA4 (Administration → Événements), marquez-les comme **événements clés**.
 
 ## 7. Afficher les vraies statistiques dans l'espace artisan
 
 Tant que cette étape n'est pas faite, le tableau de bord affiche des **données de démonstration** pour les visites, et le signale. Le nombre de devis, lui, est toujours réel.
 
 1. Sur [console.cloud.google.com](https://console.cloud.google.com), créez un projet, puis activez **Google Analytics Data API** et **Google Search Console API**.
-2. Dans *IAM → Comptes de service*, créez un compte de service, puis une **clé JSON**. Renommez le fichier en `google-service-account.json` et placez-le dans `app/data/` sur l'hébergeur.
+2. Dans *IAM → Comptes de service*, créez un compte de service, puis une **clé JSON**. Envoyez ce fichier dans l'espace admin, page **Google et API** (il est rangé dans `app/data/`, inaccessible depuis Internet, et n'est jamais réaffiché).
 3. Dans **GA4** (Administration → Gestion des accès à la propriété), ajoutez l'adresse e-mail du compte de service (`…@….iam.gserviceaccount.com`) avec le rôle **Lecteur**.
-4. Récupérez l'**ID de propriété** GA4 (un nombre, dans Administration → Paramètres de la propriété) et mettez-le dans `ga4_property_id`.
-5. Sur [Search Console](https://search.google.com/search-console), ajoutez le site et validez-le. Dans Paramètres → Utilisateurs, ajoutez l'e-mail du compte de service. Ensuite, renseignez `gsc_site_url` (ex. `https://www.votre-domaine.fr/`).
+4. Récupérez l'**ID de propriété** GA4 (un nombre, dans Administration → Paramètres de la propriété) et saisissez-le dans la page **Google et API**.
+5. Sur [Search Console](https://search.google.com/search-console), ajoutez le site et validez-le. Dans Paramètres → Utilisateurs, ajoutez l'e-mail du compte de service. Ensuite, saisissez l'adresse de la propriété dans **Google et API** (ex. `sc-domain:dtmultiservices.fr`), puis cliquez sur **Enregistrer et tester**.
 6. Dans Search Console → Sitemaps, envoyez `sitemap.xml`.
 
-Les chiffres sont gardés en cache 1 heure. Si Google refuse l'accès, le tableau de bord affiche le message d'erreur de Google.
+Les chiffres sont gardés en cache 1 heure. Si Google refuse l'accès, seul le super-administrateur voit le message d'erreur de Google. La page **Google et API** est réservée à ce compte.
 
 ## 8. Générateur de pages (accueil, villes, tarifs, pages légales)
 
@@ -117,7 +124,7 @@ php -c dev/php.ini dev/build-pages.php
 
 ## 10. Aperçu sur GitHub Pages
 
-Le dépôt GitHub publie un **aperçu** du site pour le montrer au client. GitHub Pages n'exécute pas PHP : dans l'aperçu, le formulaire de devis n'envoie rien et l'espace artisan est une **démonstration** avec des données fictives. L'aperçu est marqué `noindex` pour que Google ne l'indexe pas (sinon il ferait concurrence au vrai site).
+Le dépôt GitHub publie un **aperçu** du site pour le montrer au client. GitHub Pages n'exécute pas PHP : dans l'aperçu, le formulaire de devis n'envoie rien et l'espace artisan est une **démonstration** avec des données fictives : `/admin/` montre la vue de l'artisan, `/admin-super/` celle du super-administrateur. L'aperçu est marqué `noindex` pour que Google ne l'indexe pas (sinon il ferait concurrence au vrai site).
 
 Pour le mettre à jour après une modification : `dev/build-preview.sh`, puis poussez la branche `gh-pages`.
 

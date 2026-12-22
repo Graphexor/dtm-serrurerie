@@ -226,10 +226,11 @@
     if (e.target.id !== 'admin-add') return;
     e.preventDefault();
     var f = e.target, err = $('#admin-err'), btn = $('button', f);
-    err.hidden = true; btn.disabled = true;
+    err.hidden = true; btn.disabled = true; $('#admin-lien').hidden = true;
     api('admin_ajouter', { email: f.email.value })
       .then(function (j) {
-        toast(j.invitation ? 'Invitation envoyée à ' + f.email.value : "Ajouté, mais l'e-mail d'invitation n'est pas parti (vérifiez le SMTP)");
+        if (j.lien) { $('#admin-lien-url').value = j.lien; $('#admin-lien').hidden = false; }
+        toast(j.invitation ? 'Invitation envoyée à ' + f.email.value : 'Ajouté : envoyez-lui le lien affiché');
         f.reset(); return loadAdmins();
       })
       .catch(function (er) { err.textContent = er.message; err.hidden = false; })
@@ -241,6 +242,40 @@
     if (!r) return;
     if (!confirm('Retirer l\'accès de ' + r.dataset.retirer + ' ? Cette personne sera déconnectée immédiatement.')) return;
     api('admin_retirer', { email: r.dataset.retirer }).then(function () { toast('Accès retiré'); return loadAdmins(); }).catch(function (er) { toast(er.message); });
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#admin-lien-copier')) return;
+    var i = $('#admin-lien-url'); i.select();
+    navigator.clipboard.writeText(i.value).then(function () { toast('Lien copié'); }).catch(function () { toast('Sélectionnez le lien puis copiez-le'); });
+  });
+
+  /* ---------- Google et API (super-administrateur) ---------- */
+  function fillGoogle(r) {
+    var f = $('#google-form');
+    ['ga_measurement_id', 'ga4_property_id', 'gsc_site_url'].forEach(function (k) { f.elements[k].value = r[k] || ''; });
+    f.elements.cle.value = '';
+    $('#google-compte').textContent = r.compte ? 'Clé enregistrée : ' + r.compte + '. Choisissez un fichier seulement pour la remplacer.' : 'Aucune clé enregistrée.';
+  }
+  function testGoogle() {
+    $('#google-etat').innerHTML = '<li class="muted">Test en cours…</li>';
+    return api('google_tester').then(function (j) {
+      $('#google-etat').innerHTML = j.tests.map(function (t) {
+        return '<li><div><b>' + esc(t.nom) + '</b><small>' + esc(t.detail) + '</small></div><span class="st st--' + (t.ok ? 'accepte">Relié' : 'refuse">À régler') + '</span></li>';
+      }).join('');
+    }).catch(function (e) { $('#google-etat').innerHTML = ''; toast(e.message); });
+  }
+  function loadGoogle() { return api('google').then(function (j) { fillGoogle(j.reglages); return testGoogle(); }).catch(function (e) { toast(e.message); }); }
+  document.addEventListener('click', function (e) { if (e.target.closest('#google-tester')) testGoogle(); });
+  document.addEventListener('submit', function (e) {
+    if (e.target.id !== 'google-form') return;
+    e.preventDefault();
+    var f = e.target, err = $('#google-err'), btn = $('button', f), fd = new FormData(f);
+    if (!f.elements.cle.files.length) fd.delete('cle');
+    err.hidden = true; btn.disabled = true;
+    api('google_enregistrer', fd).then(function (j) { fillGoogle(j.reglages); toast('Réglages enregistrés'); loadStats(); return testGoogle(); })
+      .catch(function (er) { err.textContent = er.message; err.hidden = false; })
+      .finally(function () { btn.disabled = false; });
   });
 
   /* ---------- Photos du site ---------- */
@@ -317,6 +352,7 @@
     $$('[data-view]').forEach(function (b) { b.classList.toggle('is-active', b.dataset.view === v); });
     if (v === 'overview') renderChart();
     if (v === 'admins') loadAdmins();
+    if (v === 'google') loadGoogle();
     if (v === 'photos') loadPhotos();
   }
 
