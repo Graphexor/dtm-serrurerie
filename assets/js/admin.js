@@ -16,7 +16,8 @@
   /* ---------- Appels à l'API ---------- */
   function api(action, body, query) {
     var opt = { credentials: 'same-origin', headers: { 'X-CSRF-Token': CSRF } };
-    if (body) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    if (body instanceof FormData) { opt.method = 'POST'; opt.body = body; }
+    else if (body) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
     return fetch('api.php?action=' + action + (query || ''), opt).then(function (r) {
       if (r.status === 401) { location.href = 'login.php'; throw new Error('Non connecté'); }
       return r.json().then(function (j) { if (!j.ok) throw new Error(j.erreur || 'Erreur'); return j; });
@@ -242,11 +243,81 @@
     api('admin_retirer', { email: r.dataset.retirer }).then(function () { toast('Accès retiré'); return loadAdmins(); }).catch(function (er) { toast(er.message); });
   });
 
+  /* ---------- Photos du site ---------- */
+  var photos = [], pcur = null, pblob = null;
+  function loadPhotos() {
+    return api('photos').then(function (j) { photos = j.photos; renderPhotos(); }).catch(function (e) { toast(e.message); });
+  }
+  function photoSrc(p) { return p.apercu || '../' + p.src; }
+  function renderPhotos() {
+    var rub = [];
+    photos.forEach(function (p) { if (rub.indexOf(p.rubrique) < 0) rub.push(p.rubrique); });
+    $('#photos-list').innerHTML = rub.map(function (r) {
+      return '<h2 class="ph__rub">' + esc(r) + '</h2><div class="ph__grid">' + photos.filter(function (p) { return p.rubrique === r; }).map(function (p) {
+        return '<button type="button" class="ph__c" data-photo="' + esc(p.id) + '"><img src="' + esc(photoSrc(p)) + '" alt="" loading="lazy"><b>' + esc(p.nom) + '</b><small>' + (p.modifiee ? 'Modifiée par vous' : 'Modifier') + '</small></button>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+  /** Réduit la photo sur l'appareil avant l'envoi : rapide même en 4G, et sans la position GPS. */
+  function reduire(file) {
+    return new Promise(function (ok, ko) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var r = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { if (b) ok(b); else ko(new Error('Photo illisible.')); }, 'image/jpeg', 0.88);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); ko(new Error('Photo illisible sur cet appareil. Envoyez une photo JPG ou PNG.')); };
+      im.src = url;
+    });
+  }
+  function peditErr(t) { var e = $('#pedit-err'); e.textContent = t || ''; e.hidden = !t; }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-photo]');
+    if (c) {
+      pcur = photos.filter(function (p) { return p.id === c.dataset.photo; })[0]; pblob = null; peditErr('');
+      var f = $('#pedit-form'); f.reset();
+      $('#pedit-nom').textContent = pcur.nom;
+      $('#pedit-img').src = photoSrc(pcur);
+      $('#pedit-txt').hidden = pcur.titre === null;
+      f.titre.value = pcur.titre || ''; f.texte.value = pcur.texte || '';
+      $('#pedit-reset').hidden = !pcur.modifiee;
+      $('#pedit').showModal();
+      return;
+    }
+    if (e.target.closest('[data-pedit-close]')) { $('#pedit').close(); return; }
+    if (e.target.closest('#pedit-reset')) {
+      if (!confirm("Remettre la photo et le texte d'origine ?")) return;
+      api('photo_origine', { id: pcur.id }).then(function () { $('#pedit').close(); toast("Photo d'origine remise"); return loadPhotos(); }).catch(function (er) { peditErr(er.message); });
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (!e.target.closest('#pedit-form') || e.target.type !== 'file' || !e.target.files[0]) return;
+    peditErr('');
+    reduire(e.target.files[0]).then(function (b) { pblob = b; $('#pedit-img').src = URL.createObjectURL(b); }).catch(function (er) { pblob = null; peditErr(er.message); });
+  });
+  document.addEventListener('submit', function (e) {
+    if (e.target.id !== 'pedit-form') return;
+    e.preventDefault();
+    var f = e.target, btn = $('button[type="submit"]', f), fd = new FormData();
+    fd.append('id', pcur.id);
+    if (pcur.titre !== null) { fd.append('titre', f.titre.value); fd.append('texte', f.texte.value); }
+    if (pblob) fd.append('photo', pblob, 'photo.jpg');
+    btn.disabled = true; btn.textContent = 'Envoi…'; peditErr('');
+    api('photo_modifier', fd).then(function () { $('#pedit').close(); toast('Site mis à jour'); return loadPhotos(); })
+      .catch(function (er) { peditErr(er.message); })
+      .finally(function () { btn.disabled = false; btn.textContent = 'Enregistrer'; });
+  });
+
   function go(v) {
     $$('.view').forEach(function (s) { s.hidden = s.id !== 'view-' + v; });
     $$('[data-view]').forEach(function (b) { b.classList.toggle('is-active', b.dataset.view === v); });
     if (v === 'overview') renderChart();
     if (v === 'admins') loadAdmins();
+    if (v === 'photos') loadPhotos();
   }
 
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(renderChart, 120); });

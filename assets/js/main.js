@@ -67,6 +67,18 @@ var consent = getConsent();
 if (consent === 'granted') loadGA();
 else if (consent === null) showCookieBanner();
 
+/* ---------- Menu mobile ---------- */
+var burger = document.querySelector('.burger');
+if (burger) {
+  var setMenu = function (on) {
+    document.body.classList.toggle('menu-open', on);
+    burger.setAttribute('aria-expanded', on);
+  };
+  burger.addEventListener('click', function () { setMenu(!document.body.classList.contains('menu-open')); });
+  document.getElementById('menu').addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+}
+
 /* ---------- Suivi des clics "Appeler" (si Analytics accepté) ---------- */
 document.querySelectorAll('[data-track]').forEach(function (el) {
   el.addEventListener('click', function () {
