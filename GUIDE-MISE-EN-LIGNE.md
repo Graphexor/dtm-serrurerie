@@ -33,6 +33,14 @@ Le site est réglé sur `www.dtmultiservices.fr`. Si le domaine change un jour :
 1. Dans `dev/build-pages.php`, changez la constante `SITE`, puis régénérez les pages (§ 8). Cela met à jour l'accueil, les pages ville, les pages légales et `sitemap.xml`.
 2. Remplacez aussi l'adresse dans `site/robots.txt` et `app/config.php` (`site_url`).
 
+### Brancher le domaine (DNS chez IONOS, site chez Hostinger)
+
+1. **Chez IONOS**, dans les DNS du domaine : enregistrement `A` de `@` et de `www` vers l'adresse IP du site (Hostinger → Tableau de bord → Accès). Supprimez d'abord l'ancien `CNAME` de `www`. Ajoutez le `TXT` de la Search Console. Ne touchez ni aux `MX`, ni au SPF, ni aux serveurs de noms : les e-mails en dépendent.
+2. **Chez Hostinger**, une fois les DNS à jour : Noms de domaine → *Connecter un nom de domaine* → `dtmultiservices.fr`. L'adresse temporaire s'arrête à ce moment-là ; les fichiers, les comptes et les devis restent.
+3. Vérifiez que le certificat SSL est actif, puis validez la Search Console et envoyez `sitemap.xml`.
+
+Le site reconnaît seul le domaine définitif (liens des e-mails, redirection vers `www`, indexation Google).
+
 ## 3. Envoyer les fichiers
 
 **Le plus rapide** : `dev/build-release.sh https://adresse-du-site` prépare dans `mise-en-ligne/` un fichier `site.zip` déjà configuré (à extraire dans `public_html/`) et `PREMIERE-CONNEXION.txt`, le lien pour créer votre mot de passe. Ce dossier est privé : ne le partagez pas. À n'utiliser que pour une première installation, car il contient une base vide. Sinon, à la main :

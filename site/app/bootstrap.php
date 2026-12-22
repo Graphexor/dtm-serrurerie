@@ -22,6 +22,12 @@ if (is_file(REGLAGES_JSON)) {
     if (is_array($r)) $GLOBALS['CFG'] = array_intersect_key($r, array_flip(['ga_measurement_id', 'ga4_property_id', 'gsc_site_url'])) + $GLOBALS['CFG'];
 }
 
+// Domaine définitif : dès qu'il est branché, les liens envoyés par e-mail l'utilisent (sinon site_url de config.php)
+const DOMAINE = 'dtmultiservices.fr';
+if (in_array(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), [DOMAINE, 'www.' . DOMAINE], true)) {
+    $GLOBALS['CFG']['site_url'] = 'https://www.' . DOMAINE;
+}
+
 function cfg(string $key, $default = null) { return $GLOBALS['CFG'][$key] ?? $default; }
 
 if (!is_dir(DATA_DIR)) { mkdir(DATA_DIR, 0750, true); }

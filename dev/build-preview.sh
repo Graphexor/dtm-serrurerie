@@ -13,7 +13,7 @@ OUT="$ROOT/.preview"
 find "$OUT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} + 2>/dev/null || mkdir -p "$OUT"
 mkdir -p "$OUT"
 cp -r "$ROOT/site/." "$OUT/"
-rm -rf "$OUT/app" "$OUT/api" "$OUT/.htaccess" "$OUT/sitemap.xml" "$OUT/admin" "$OUT/assets/js/admin.js" "$OUT/assets/css/admin.css"
+rm -rf "$OUT/app" "$OUT/api" "$OUT/.htaccess" "$OUT/sitemap.xml" "$OUT/admin" "$OUT"/google*.html "$OUT/assets/js/admin.js" "$OUT/assets/css/admin.css"
 
 # --- Chemins, noindex, formulaire ---
 find "$OUT" -name '*.html' -print0 | while IFS= read -r -d '' f; do
