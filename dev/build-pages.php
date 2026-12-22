@@ -3,6 +3,7 @@
  * Génère TOUTES les pages publiques du site :
  *   - la page d'accueil               (site/index.html)
  *   - une page par ville / département (site/serrurier-<ville>/index.html)
+ *   - la grille tarifaire             (site/tarifs/index.html, tarifs dans dev/tarifs.php)
  *   - mentions légales et confidentialité
  *   - sitemap.xml
  * Utilisation (depuis le dossier du projet) :  php -c dev/php.ini dev/build-pages.php
@@ -15,39 +16,50 @@ const SITE  = 'https://www.dtm-serrurerie.fr';   // à remplacer par le vrai dom
 const TEL   = '07 78 93 98 45';
 const TEL_I = '+33778939845';
 const MAIL  = 'depannetoutmultiservices@gmail.com';
-const VER   = '9';                               // version des fichiers CSS/JS (cache)
+const VER   = '10';                              // version des fichiers CSS/JS (cache)
 
 $OUT      = __DIR__ . '/../site';
 $VILLES   = require __DIR__ . '/villes.php';
 $SERV_OPT = require __DIR__ . '/../site/app/services.php';
+$TARIFS   = require __DIR__ . '/tarifs.php';
 $TODAY    = date('Y-m-d');
 $WARN     = [];
 
 /* Légende de chaque photo (le nom du fichier décrit déjà l'image, pour Google Images) */
 $PHOTOS = [
-    'remplacement-cylindre-porte-aubervilliers' => 'Cylindre de serrure sur porte d\'entrée en bois',
-    'remplacement-vitrage-porte-interieure'     => 'Porte vitrée déposée pour remplacement du vitrage',
-    'vitrine-cassee-commerce-ile-de-france'     => 'Vitrage feuilleté de vitrine impacté avant remplacement',
-    'changement-vitrage-fenetre-bois'           => 'Remplacement de vitrage sur fenêtre en bois',
-    'installation-ferme-porte-groom-neuf'       => 'Ferme-porte neuf installé sur porte de hall',
-    'pose-verrou-haute-securite'                => 'Pose d\'un verrou en applique sur porte d\'entrée',
-    'remplacement-vitrine-magasin-aubervilliers'=> 'Vitrine de commerce cassée, mise en sécurité',
-    'installation-serrure-cylindre-laiton'      => 'Cylindre de serrure en laiton posé sur porte',
-    'ancien-groom-a-remplacer'                  => 'Ancien ferme-porte usé avant remplacement',
-    'porte-entree-serrure-verrou-pose'          => 'Porte d\'entrée avec verrou et poignée posés',
-    'changement-porte-entree-appartement'       => 'Porte d\'appartement remplacée et ajustée',
-    'pose-porte-interieure-menuiserie'          => 'Porte intérieure neuve posée avec son huisserie',
-    'remplacement-porte-chambre-menuisier'      => 'Remplacement d\'une porte de chambre',
-    'fenetre-bois-double-vitrage-pose'          => 'Fenêtre en bois avec vitrage neuf',
-    'ferme-porte-hall-immeuble-remplace'        => 'Ferme-porte de hall d\'immeuble remplacé',
-    'remplacement-cylindre-europeen-porte'      => 'Cylindre européen neuf sur porte palière',
-    'extraction-cylindre-bloque'                => 'Cylindre bloqué extrait de la serrure',
-    'ouverture-boite-aux-lettres-serrure'       => 'Ouverture et changement de serrure de boîte aux lettres',
-    'pose-poignee-serrure-porte-entree'         => 'Pose de la serrure et de la poignée d\'une porte d\'entrée',
-    'porte-paliere-serrure-neuve'               => 'Porte palière avec serrure et poignée neuves',
-    'baie-vitree-cassee-remplacement'           => 'Baie vitrée fissurée avant remplacement du vitrage',
-    'ouverture-porte-claquee-sans-casse'        => 'Ouverture d\'une porte claquée sans casse',
+    'cylindre-neuf-cles-porte-bois'          => 'Cylindre neuf avec ses clés sur une porte en bois',
+    'ouverture-porte-hall-immeuble'          => 'Ouverture d\'une porte d\'entrée d\'immeuble',
+    'ouverture-porte-appartement-serrure'    => 'Porte d\'entrée ouverte, clés dans la serrure',
+    'extraction-cylindre-bloque'             => 'Cylindre bloqué extrait de la serrure',
+    'mise-en-securite-vitrines-panneaux-bois'=> 'Vitrines de magasin protégées par des panneaux de bois',
+    'changement-cylindre-porte-entree'       => 'Essai des clés après changement du cylindre',
+    'baie-vitree-fissuree'                   => 'Baie vitrée fissurée avant remplacement',
+    'baie-vitree-vitrage-neuf'               => 'Baie vitrée après remplacement du vitrage',
+    'serrure-ancienne-usee'                  => 'Ancienne serrure usée sur une porte en bois',
+    'rideau-metallique-commerce-debloque'    => 'Commerce rouvert après déblocage du rideau métallique',
+    'ouverture-boite-aux-lettres'            => 'Boîte aux lettres ouverte pour changer sa serrure',
+    'changement-porte-entree-appartement'    => 'Porte d\'appartement remplacée et ajustée',
+    'porte-cave-bois-verrous'                => 'Porte de cave en bois équipée de deux verrous',
+    'changement-vitrage-fenetre-bois'        => 'Remplacement de vitrage sur fenêtre en bois',
+    'porte-vitree-vitrage-neuf'              => 'Porte intérieure vitrée avec son vitrage neuf',
+    'cloison-vitree-verriere-bureau'         => 'Cloison vitrée type verrière dans un bureau',
+    'pose-verrou-haute-securite'             => 'Pose d\'un verrou en applique sur porte d\'entrée',
+    'cylindre-europeen-neuf-porte'           => 'Cylindre européen neuf posé sur une porte',
+    'installation-ferme-porte-groom-neuf'    => 'Ferme-porte neuf installé sur porte de hall',
+    'ecran-visualisation-entree'             => 'Écran de visualisation posé à l\'entrée d\'un logement',
+    'vitrine-cassee-commerce-ile-de-france'  => 'Vitrage de vitrine impacté avant remplacement',
+    'vitrine-commerce-avant'                 => 'Vitrine de librairie brisée avant intervention',
+    'vitrine-commerce-apres'                 => 'Vitrine de librairie fermée par des panneaux',
+    'porte-cave-avant'                       => 'Ancienne porte de cave cassée',
+    'porte-cave-apres'                       => 'Porte de cave neuve en bois, fabriquée sur mesure',
+    'verrou-porte-avant'                     => 'Porte sans serrure avant la pose du verrou',
+    'verrou-porte-apres'                     => 'Verrou à cylindre neuf posé sur la porte',
+    'antivol-moto-avant'                     => 'Antivol de moto bloqué sur la roue',
+    'antivol-moto-apres'                     => 'Antivol de moto coupé et retiré',
 ];
+
+/* Marques posées et dépannées (liste fournie par l'artisan) */
+$MARQUES = ['Fichet', 'Picard', 'Héraclès', 'Mottura', 'JPM', 'Bricard', 'Dierre', 'Vachette', 'Keso', 'Kaba', 'Muel', 'VAK'];
 
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 function jsonld(array $d): string {
@@ -93,7 +105,7 @@ function page(array $p): string {
     $home = $p['path'] === '/';
     $pre = $home ? '' : '/';                            // ancres de l'accueil depuis les autres pages
     $devis = !empty($p['form']) ? '#devis' : '/#devis';
-    $ogImg = $p['og'] ?? 'porte-entree-serrure-verrou-pose';
+    $ogImg = $p['og'] ?? 'cylindre-neuf-cles-porte-bois';
     return '<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -132,7 +144,7 @@ function page(array $p): string {
   <div class="wrap header__in">
     <a href="/" class="brand" aria-label="DTM Multiservices – accueil"><img src="/assets/img/logo-dtm-blanc.png" alt="Logo DTM Multiservices, serrurier à Aubervilliers" width="150" height="71"></a>
     <nav class="nav" aria-label="Navigation principale">
-      <a href="' . $pre . '#depannage">Dépannage</a><a href="' . $pre . '#menuiserie">Menuiserie</a><a href="' . $pre . '#installation">Installation</a><a href="' . $pre . '#realisations">Réalisations</a><a href="' . $pre . '#zones">Zones</a><a href="' . $pre . '#faq">FAQ</a><a href="' . $devis . '">Devis</a>
+      <a href="' . $pre . '#depannage">Dépannage</a><a href="' . $pre . '#menuiserie">Menuiserie</a><a href="' . $pre . '#installation">Installation</a><a href="' . $pre . '#realisations">Réalisations</a><a href="/tarifs/">Tarifs</a><a href="' . $pre . '#zones">Zones</a><a href="' . $pre . '#faq">FAQ</a><a href="' . $devis . '">Devis</a>
     </nav>
     <a class="btn btn--call" href="tel:' . TEL_I . '" data-track="tel_header">' . PHONE_SVG . TEL . '</a>
   </div>
@@ -165,7 +177,7 @@ function footer(): string {
     </div>
     <div>
       <h4>Infos</h4>
-      <p><a href="/mentions-legales/">Mentions légales</a><br><a href="/confidentialite/">Confidentialité</a><br><a href="#" data-cookies>Gérer les cookies</a><br><a href="/admin/" rel="nofollow">Espace artisan</a></p>
+      <p><a href="/tarifs/">Tarifs</a><br><a href="/mentions-legales/">Mentions légales</a><br><a href="/confidentialite/">Confidentialité</a><br><a href="#" data-cookies>Gérer les cookies</a><br><a href="/admin/" rel="nofollow">Espace artisan</a></p>
     </div>
   </div>
   <p class="footer__legal wrap">© ' . date('Y') . ' DTM Multiservices · Serrurier, vitrier et menuisier · Aubervilliers et Île-de-France</p>
@@ -250,44 +262,39 @@ $sitemap = [];
 /* =====================================================================
    PAGE D'ACCUEIL
    ===================================================================== */
+// RÈGLE : une photo n'apparaît qu'UNE fois sur l'accueil (le script s'arrête en cas de doublon).
 $DEPANNAGE = [
-    ['ouverture-porte-claquee-sans-casse', 'Ouverture de porte claquée ou fermée', 'Clés oubliées à l\'intérieur, perdues ou volées : ouverture fine sans casse dans la grande majorité des cas, de jour comme de nuit.', 'Urgence 24h/24'],
+    ['ouverture-porte-appartement-serrure', 'Ouverture de porte claquée ou fermée', 'Clés oubliées à l\'intérieur, perdues ou volées : ouverture fine sans casse dans la grande majorité des cas, de jour comme de nuit.', 'Urgence 24h/24'],
     ['extraction-cylindre-bloque', 'Clé cassée, serrure bloquée', 'Extraction du morceau de clé, déblocage de la serrure, remplacement du cylindre sur place s\'il est abîmé.'],
-    ['remplacement-vitrine-magasin-aubervilliers', 'Mise en sécurité après effraction', 'Porte forcée ou vitrine brisée : on sécurise tout de suite pour que vous puissiez fermer, puis on répare.', 'Cambriolage'],
-    ['remplacement-cylindre-europeen-porte', 'Changement de cylindre', 'Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.'],
-    ['baie-vitree-cassee-remplacement', 'Vitre, baie vitrée, vitrine cassée', 'Mise en sécurité immédiate puis remplacement du vitrage : simple, double vitrage, feuilleté pour les commerces.'],
-    ['porte-paliere-serrure-neuve', 'Serrure qui force ou porte qui ne ferme plus', 'Gâche décalée, porte qui a bougé, serrure usée : réglage ou remplacement pour refermer à clé sans forcer.'],
-    ['ancien-groom-a-remplacer', 'Ferme-porte (groom) cassé', 'Porte de hall qui claque ou reste ouverte : remplacement et réglage du ferme-porte pour les immeubles et commerces.'],
-    ['ouverture-boite-aux-lettres-serrure', 'Boîte aux lettres, cave et box', 'Ouverture et changement de serrure de boîte aux lettres, ouverture de cave, de box ou de local technique.'],
+    ['mise-en-securite-vitrines-panneaux-bois', 'Mise en sécurité après effraction', 'Porte forcée ou vitrine brisée : on ferme tout de suite avec des panneaux solides, puis on répare.', 'Cambriolage'],
+    ['changement-cylindre-porte-entree', 'Changement de cylindre', 'Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.'],
+    ['baie-vitree-fissuree', 'Vitre, baie vitrée, vitrine cassée', 'Mise en sécurité immédiate puis remplacement du vitrage : simple, double vitrage, feuilleté pour les commerces.'],
+    ['serrure-ancienne-usee', 'Serrure usée ou qui force', 'Clé qui tourne mal, gâche décalée, serrure en fin de vie : réglage ou remplacement pour refermer sans forcer.'],
+    ['rideau-metallique-commerce-debloque', 'Rideau métallique ou volet bloqué', 'Commerce qui ne peut plus ouvrir, volet roulant coincé : déblocage, réparation et motorisation.'],
+    ['ouverture-boite-aux-lettres', 'Boîte aux lettres, cave et box', 'Ouverture et changement de serrure de boîte aux lettres, ouverture de cave, de box ou de local technique.'],
 ];
 $MENUISERIE = [
-    ['changement-porte-entree-appartement', 'Remplacement de porte d\'entrée', 'Porte d\'appartement ou de pavillon abîmée, trop faible ou forcée : dépose, pose de la nouvelle porte, ajustement et serrure.'],
-    ['pose-porte-interieure-menuiserie', 'Pose de portes intérieures', 'Porte de chambre, de salle de bain ou de placard, bloc-porte complet avec huisserie : pose et finitions.'],
-    ['remplacement-porte-chambre-menuisier', 'Porte de chambre ou de salle de bain', 'Porte abîmée remplacée par une porte neuve aux bonnes dimensions, avec poignée et verrou de condamnation.'],
-    ['fenetre-bois-double-vitrage-pose', 'Fenêtres en bois et vitrages', 'Remplacement du vitrage, réparation et réglage des fenêtres en bois qui ferment mal.'],
-    ['remplacement-vitrage-porte-interieure', 'Portes vitrées', 'Changement du vitrage d\'une porte intérieure ou d\'une porte d\'immeuble, verre clair, dépoli ou feuilleté.'],
+    ['changement-porte-entree-appartement', 'Portes d\'entrée et portes intérieures', 'Porte abîmée, trop faible ou forcée : dépose, pose de la nouvelle porte ou du bloc-porte complet, ajustement et serrure.'],
+    ['porte-cave-bois-verrous', 'Portes de cave et de service', 'Porte en bois pleine, renforcée et ajustée aux vieux murs, avec verrous et poignée de tirage.'],
+    ['changement-vitrage-fenetre-bois', 'Fenêtres', 'Pose de fenêtres bois, PVC ou alu, remplacement du vitrage, réglage des fenêtres qui ferment mal.'],
+    ['porte-vitree-vitrage-neuf', 'Portes vitrées', 'Changement du vitrage d\'une porte intérieure ou d\'une porte d\'immeuble, verre clair, dépoli ou feuilleté.'],
+    ['cloison-vitree-verriere-bureau', 'Cloisons vitrées et verrières', 'Séparer un bureau ou une pièce sans perdre la lumière : montage de la structure et pose des vitrages.'],
     [null, 'Réparation, réglage et rabotage', 'Chambranle arraché après effraction, gâche fendue, porte qui frotte ou force sur la serrure : nous remettons la porte et son cadre en état, et changeons charnières et poignées.', 'Réparation'],
 ];
 $INSTALL = [
-    ['pose-poignee-serrure-porte-entree', 'Serrure 3 points et multipoints', 'Pose d\'une serrure multipoints en applique ou à encastrer pour renforcer nettement votre porte d\'entrée.'],
     ['pose-verrou-haute-securite', 'Verrou haute sécurité', 'Verrou en applique ou à cylindre, cornière anti-pince : une protection supplémentaire, sans changer la porte.'],
-    ['installation-serrure-cylindre-laiton', 'Cylindre haute sécurité et A2P', 'Cylindres anti-crochetage et anti-casse, clés protégées par carte de propriété, plusieurs serrures sur la même clé.'],
-    ['installation-ferme-porte-groom-neuf', 'Ferme-porte neuf', 'Pour les halls d\'immeuble, commerces et bureaux : fermeture douce et réglée à chaque passage.'],
-    ['porte-entree-serrure-verrou-pose', 'Porte d\'entrée équipée', 'Porte posée avec sa serrure, son verrou et sa poignée : une seule intervention pour tout sécuriser.'],
+    ['cylindre-europeen-neuf-porte', 'Cylindre haute sécurité et A2P', 'Cylindres anti-crochetage et anti-casse, clés protégées par carte de propriété, plusieurs serrures sur la même clé.'],
+    ['installation-ferme-porte-groom-neuf', 'Ferme-porte (groom)', 'Pour les halls d\'immeuble, commerces et bureaux : pose, remplacement et réglage pour une fermeture douce.'],
+    ['ecran-visualisation-entree', 'Caméra, alarme, digicode', 'Voir qui est à la porte, filtrer les accès, être alerté : installation, réglage et programmation de vos appareils.'],
+    [null, 'Serrure 3 points et multipoints', 'Serrure en applique, à encastrer ou carénée, jusqu\'aux modèles certifiés A2P, pour renforcer nettement votre porte d\'entrée. Blindage de porte possible.', 'Sécurité'],
     [null, 'Syndics, bailleurs et commerces', 'Parties communes et locaux pro : serrures de hall, de local vélos ou poubelles, boîtes aux lettres, ferme-portes. Devis et facture au nom de la copropriété ou de la société.', 'Professionnels'],
 ];
+// Avant / après : [photo avant, photo après, titre, texte]
 $GALERIE = [
-    ['remplacement-vitrine-magasin-aubervilliers', 'Vitrine de commerce · mise en sécurité', 'tall'],
-    ['changement-porte-entree-appartement', 'Porte d\'appartement · remplacement', ''],
-    ['installation-ferme-porte-groom-neuf', 'Ferme-porte neuf · hall d\'immeuble', ''],
-    ['pose-porte-interieure-menuiserie', 'Porte intérieure · pose', 'tall'],
-    ['pose-verrou-haute-securite', 'Verrou en applique · pose', ''],
-    ['fenetre-bois-double-vitrage-pose', 'Fenêtre bois · vitrage neuf', ''],
-    ['vitrine-cassee-commerce-ile-de-france', 'Vitrage feuilleté impacté · avant remplacement', 'wide'],
-    ['remplacement-cylindre-porte-aubervilliers', 'Cylindre · porte bois', ''],
-    ['remplacement-vitrage-porte-interieure', 'Porte vitrée · remplacement du vitrage', ''],
-    ['changement-vitrage-fenetre-bois', 'Fenêtre bois · changement de vitrage', ''],
-    ['installation-serrure-cylindre-laiton', 'Cylindre laiton · pose', ''],
+    ['vitrine-commerce-avant', 'vitrine-commerce-apres', 'Vitrine de librairie brisée', 'Mise en sécurité avec des panneaux sur mesure'],
+    ['porte-cave-avant', 'porte-cave-apres', 'Porte de cave cassée', 'Porte neuve en bois fabriquée sur place, aux dimensions de la voûte'],
+    ['verrou-porte-avant', 'verrou-porte-apres', 'Porte sans serrure', 'Pose d\'un verrou à cylindre'],
+    ['antivol-moto-avant', 'antivol-moto-apres', 'Antivol de moto bloqué', 'Découpe de l\'antivol et moto libérée'],
 ];
 $VIDEOS = [
     ['remplacement-serrure-porte', 'Remplacement de serrure', 'Remplacement complet d\'une serrure de porte d\'appartement.'],
@@ -300,7 +307,7 @@ $VIDEOS = [
 $FAQ_HOME = [
     ["Combien de temps pour qu'un serrurier arrive à Montreuil ?", "Depuis Aubervilliers, comptez en général 30 à 45 minutes pour Montreuil, selon l'heure et la circulation. Le délai exact vous est donné au téléphone avant le départ. À Aubervilliers, où nous sommes basés, nous sommes souvent sur place en 5 à 10 minutes."],
     ["Le devis est-il payant ?", "Non, le devis est offert. Le prix vous est annoncé au téléphone avant le déplacement, puis confirmé par écrit sur place avant de commencer."],
-    ["Combien coûte une ouverture de porte ?", "Cela dépend de la porte (claquée ou fermée à clé, blindée ou non) et de l'heure. Le tarif vous est annoncé au téléphone avant que nous partions : vous décidez en connaissant le prix."],
+    ["Combien coûte une ouverture de porte ?", "Cela dépend de la porte (claquée ou fermée à clé, blindée ou non) et de l'heure. À partir de 69 € pour une porte claquée et 99 € pour une serrure standard, plus 29 € de déplacement. Le prix vous est annoncé au téléphone avant que nous partions. Tous nos prix sont sur la page Tarifs."],
     ["Pouvez-vous ouvrir une porte claquée sans l'abîmer ?", "Oui, dans la grande majorité des cas. Une porte simplement claquée, non fermée à clé, s'ouvre sans casse avec des outils d'ouverture fine."],
     ["Ma clé est cassée dans la serrure, que faire ?", "Ne forcez pas avec une autre clé. Nous extrayons le morceau de clé ; si le cylindre est abîmé, nous le remplaçons sur place."],
     ["Que faire après un cambriolage ou une tentative d'effraction ?", "Portez plainte, puis appelez-nous : nous mettons votre porte ou votre vitrine en sécurité tout de suite, puis nous remplaçons la serrure, le cylindre ou le vitrage. Vous recevez une facture détaillée pour votre assurance."],
@@ -311,6 +318,7 @@ $FAQ_HOME = [
     ["Peut-on vous appeler sans urgence, pour une installation ?", "Bien sûr. Serrure 3 points, verrou, cylindre haute sécurité, ferme-porte ou porte : nous venons à la date qui vous convient, après un devis offert."],
     ["Remplacez-vous les vitrines de commerce ?", "Oui. Nous sécurisons d'abord la vitrine cassée pour que vous puissiez fermer le soir, puis nous posons un vitrage feuilleté aux bonnes dimensions."],
     ["Travaillez-vous pour les syndics, bailleurs et entreprises ?", "Oui : portes de hall, ferme-portes, boîtes aux lettres, caves et locaux techniques, avec devis et facture au nom de la copropriété ou de la société."],
+    ["Quelles marques de serrures utilisez-vous ?", "Nous posons et dépannons Fichet, Picard, Héraclès, Mottura, JPM, Bricard, Dierre, Vachette, Keso, Kaba, Muel et VAK. Nous vous conseillons le modèle adapté à votre porte et à votre budget."],
     ["Quels moyens de paiement acceptez-vous ?", "Carte bancaire, espèces et virement. Une facture détaillée vous est remise après chaque intervention."],
 ];
 
@@ -318,9 +326,11 @@ $zones = '<li class="is-home"><a href="/">Aubervilliers <small>93300 · notre ba
 foreach ($VILLES as $slug => $v) $zones .= '<li><a href="/serrurier-' . $slug . '/">' . h($v['nom']) . ' <small>' . h($v['cp']) . '</small></a></li>';
 
 $galerie = '';
-foreach ($GALERIE as [$ph, $cap, $mod]) {
-    $galerie .= '<figure class="g' . ($mod ? ' g--' . $mod : '') . '">' . img($ph, $PHOTOS[$ph]) . '<figcaption>' . h($cap) . '</figcaption></figure>';
+foreach ($GALERIE as [$av, $ap, $titre, $texte]) {
+    $galerie .= '<figure class="ba"><div class="ba__in"><div>' . img($av, $PHOTOS[$av]) . '<span class="ba__t">Avant</span></div><div>' . img($ap, $PHOTOS[$ap]) . '<span class="ba__t ba__t--on">Après</span></div></div>'
+        . '<figcaption><b>' . h($titre) . '</b>' . h($texte) . '</figcaption></figure>';
 }
+$marques = implode('', array_map(fn($m) => '<li>' . h($m) . '</li>', $MARQUES));
 $videos = '';
 foreach ($VIDEOS as [$v, $titre, $desc]) {
     $videos .= '<figure class="vid"><video controls muted playsinline preload="none" poster="/assets/video/' . $v . '.webp" width="540" height="960" aria-label="' . h($desc) . '"><source src="/assets/video/' . $v . '.mp4" type="video/mp4"></video><figcaption>' . h($titre) . '</figcaption></figure>';
@@ -344,12 +354,12 @@ $homeBody = '
       </ul>
     </div>
     <div class="hero__visual" aria-hidden="true">
-      <figure class="ph ph--a">' . img('porte-entree-serrure-verrou-pose', '', 'fetchpriority="high"') . '</figure>
-      <figure class="ph ph--b">' . img('installation-serrure-cylindre-laiton', '') . '</figure>
+      <figure class="ph ph--a">' . img('cylindre-neuf-cles-porte-bois', '', 'fetchpriority="high"') . '</figure>
+      <figure class="ph ph--b">' . img('ouverture-porte-hall-immeuble', '') . '</figure>
       <div class="badge-float">
         <span class="badge-float__k">Intervention</span>
-        <span class="badge-float__v">Pose verrou + cylindre</span>
-        <span class="badge-float__s">Aubervilliers · 93300</span>
+        <span class="badge-float__v">Cylindre neuf posé</span>
+        <span class="badge-float__s">Avec ses clés</span>
       </div>
     </div>
   </div>
@@ -390,6 +400,7 @@ $homeBody = '
       <li><span>03</span><h3>Devis validé</h3><p>Le devis écrit est validé avec vous sur place, avant tout travail.</p></li>
       <li><span>04</span><h3>Travail garanti</h3><p>Intervention propre, facture détaillée et pièces garanties.</p></li>
     </ol>
+    <a class="btn btn--ghost steps__cta" href="/tarifs/">Voir la grille tarifaire</a>
   </div>
 </section>
 
@@ -410,6 +421,10 @@ $homeBody = '
       <p>Vous voulez mieux protéger votre logement, votre commerce ou votre immeuble&nbsp;? Nous venons à la date qui vous arrange, après un devis offert.</p>
     </header>
     <div class="pcards pcards--3">' . implode('', array_map('pcard', $INSTALL)) . '</div>
+    <div class="marques" id="marques">
+      <div><h3>Les marques que nous utilisons</h3><p>Serrures, cylindres et verrous de grandes marques, posés ou dépannés.</p></div>
+      <ul>' . $marques . '</ul>
+    </div>
   </div>
 </section>
 
@@ -420,7 +435,7 @@ $homeBody = '
       <h2>Nos derniers chantiers en Île-de-France</h2>
       <p>Photos et vidéos prises sur nos interventions réelles.</p>
     </header>
-    <div class="gallery gallery--big">' . $galerie . '</div>
+    <div class="bas">' . $galerie . '</div>
     <h3 class="videos__title">En vidéo</h3>
     <div class="videos">' . $videos . '</div>
   </div>
@@ -448,11 +463,16 @@ $areas[] = ['@type' => 'AdministrativeArea', 'name' => 'Île-de-France'];
 $offers = [];
 foreach (array_merge($DEPANNAGE, $MENUISERIE, $INSTALL) as $s) $offers[] = ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => $s[1]]];
 
+// Garde-fou : aucune photo en double sur l'accueil
+preg_match_all('~<img src="/assets/img/([^"]+)\.webp"~', $homeBody, $m);
+$dbl = array_keys(array_filter(array_count_values($m[1]), fn($n) => $n > 1));
+if ($dbl) throw new RuntimeException('Photo en double sur l\'accueil : ' . implode(', ', $dbl));
+
 $homeLd = [
     ['@context' => 'https://schema.org', '@type' => 'Locksmith', '@id' => SITE . '/#entreprise',
      'name' => 'DTM Multiservices', 'alternateName' => 'Dépanne Tout Multiservices', 'slogan' => 'Vos experts multiservices',
      'description' => 'Serrurier, vitrier et menuisier à Aubervilliers : dépannage 24h/24 et installation en Île-de-France.',
-     'url' => SITE . '/', 'logo' => SITE . '/assets/img/logo-dtm.png', 'image' => SITE . '/assets/img/porte-entree-serrure-verrou-pose.webp',
+     'url' => SITE . '/', 'logo' => SITE . '/assets/img/logo-dtm.png', 'image' => SITE . '/assets/img/cylindre-neuf-cles-porte-bois.webp',
      'telephone' => TEL_I, 'email' => MAIL, 'priceRange' => '€€',
      'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Aubervilliers', 'postalCode' => '93300', 'addressRegion' => 'Île-de-France', 'addressCountry' => 'FR'],
      'geo' => ['@type' => 'GeoCoordinates', 'latitude' => 48.9146, 'longitude' => 2.3821],
@@ -588,6 +608,44 @@ foreach ($VILLES as $slug => $v) {
     $sitemap[] = [$path, '0.8', 'monthly'];
     echo "✔ $path\n";
 }
+
+/* =====================================================================
+   TARIFS (contenu : dev/tarifs.php)
+   ===================================================================== */
+$grille = '';
+foreach ($TARIFS['groupes'] as $g) {
+    $cols = '';
+    foreach ($g['rubriques'] as $nom => $lignes) {
+        $rows = '';
+        foreach ($lignes as $l => $prix) $rows .= '<tr><th scope="row">' . h($l) . '</th><td>' . number_format($prix, 0, ',', ' ') . '&nbsp;€</td></tr>';
+        $cols .= '<table class="tarif"><caption>' . h($nom) . '</caption><tbody>' . $rows . '</tbody></table>';
+    }
+    $grille .= '<div class="tarifs__g"><h2>' . h($g['titre']) . '</h2><p>' . h($g['note']) . '</p><div class="tarifs__cols">' . $cols . '</div></div>';
+}
+$path = '/tarifs/';
+$body = '
+<nav class="crumbs wrap" aria-label="Fil d\'Ariane"><a href="/">Accueil</a> <span>›</span> <span aria-current="page">Tarifs</span></nav>
+<section class="hero hero--city">
+  <div class="wrap hero__city">
+    <p class="eyebrow">Grille tarifaire</p>
+    <h1>Nos tarifs <span>serrurerie, vitrerie, menuiserie</span></h1>
+    <p class="hero__lead">Tous les tarifs sont «&nbsp;à partir de&nbsp;» et à confirmer sur devis. Le devis est offert.</p>
+    <ul class="hero__proof"><li><b>' . $TARIFS['deplacement'] . '&nbsp;€</b><span>frais de déplacement</span></li><li><b>' . $TARIFS['horaire'] . '&nbsp;€</b><span>main d\'œuvre, tarif horaire</span></li><li><b>Offert</b><span>le devis</span></li></ul>
+  </div>
+</section>
+<section class="section"><div class="wrap">' . $grille . '</div></section>
+' . devisSection('Un prix précis pour votre porte', '', '_tarifs');
+@mkdir($OUT . $path, 0755, true);
+file_put_contents($OUT . $path . 'index.html', page([
+    'title' => 'Tarifs serrurier Aubervilliers et Île-de-France | DTM',
+    'desc'  => 'Tarifs de serrurerie, vitrerie et menuiserie : porte claquée dès 69 €, clé cassée dès 49 €, cylindre dès 50 €. Prix à confirmer par un devis offert.',
+    'path'  => $path, 'form' => true, 'body' => $body,
+    'ld'    => [['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => SITE . '/'],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Tarifs', 'item' => SITE . $path]]]],
+]));
+$sitemap[] = [$path, '0.7', 'monthly'];
+echo "✔ $path\n";
 
 /* =====================================================================
    PAGES LÉGALES

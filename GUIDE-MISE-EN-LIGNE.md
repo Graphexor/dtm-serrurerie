@@ -81,11 +81,12 @@ Tant que cette étape n'est pas faite, le tableau de bord affiche des **données
 
 Les chiffres sont gardés en cache 1 heure. Si Google refuse l'accès, le tableau de bord affiche le message d'erreur de Google.
 
-## 8. Générateur de pages (accueil, villes, pages légales)
+## 8. Générateur de pages (accueil, villes, tarifs, pages légales)
 
-**Toutes** les pages publiques sont **générées** : l'accueil, les 15 pages ville / département, les 2 pages légales et `sitemap.xml`. Ne modifiez pas les fichiers `.html` à la main : ils seraient écrasés à la génération suivante.
+**Toutes** les pages publiques sont **générées** : l'accueil, les 15 pages ville / département, la page tarifs, les 2 pages légales et `sitemap.xml`. Ne modifiez pas les fichiers `.html` à la main : ils seraient écrasés à la génération suivante.
 
 - `dev/build-pages.php` : la mise en page commune, le contenu de l'accueil (prestations de dépannage, menuiserie et installation, réalisations, vidéos, FAQ) et le texte des pages légales.
+- `dev/tarifs.php` : la grille tarifaire (un prix par ligne).
 - `dev/villes.php` : le contenu de chaque ville (texte, quartiers, FAQ, photos, villes voisines). Pour **ajouter une ville**, copiez un bloc existant, changez le `slug` et **réécrivez vraiment le texte** : Google pénalise les pages copiées-collées.
 - `site/app/services.php` : la liste des types d'intervention du formulaire de devis (utilisée à la fois par les pages et par le serveur).
 

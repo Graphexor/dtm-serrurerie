@@ -9,7 +9,9 @@ return [
     'Pose de verrou / serrure multipoints',
     'Vitrerie / vitrine',
     'Menuiserie : porte, fenêtre',
+    'Volet roulant / rideau métallique',
     'Ferme-porte (groom)',
+    'Caméra, alarme, digicode',
     'Boîte aux lettres / cave',
     'Autre',
 ];
