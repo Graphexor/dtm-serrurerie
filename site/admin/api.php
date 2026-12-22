@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/../app/bootstrap.php';
 require __DIR__ . '/../app/mailer.php';
 require __DIR__ . '/../app/google.php';
+require __DIR__ . '/../app/photos_lib.php';
 
 if (!is_logged_in()) json_out(['ok' => false, 'erreur' => 'Non connecté'], 401);
 
@@ -65,6 +66,42 @@ switch ($action) {
         $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
         db()->prepare('DELETE FROM devis WHERE id = ?')->execute([(string)($in['id'] ?? '')]);
         json_out(['ok' => true]);
+
+    /* ----- Photos du site ----- */
+    case 'photos':
+        photos_apply();     // remet ses photos en place si les pages viennent d'être renvoyées sur l'hébergement
+        json_out(['ok' => true, 'photos' => array_values(photos_list())]);
+
+    case 'photo_modifier':
+        if (!$isPost) json_out(['ok' => false], 405);
+        $id = (string)($_POST['id'] ?? '');
+        $slot = photos_slots()[$id] ?? null;
+        if (!$slot) json_out(['ok' => false, 'erreur' => 'Photo inconnue (ou fichier trop lourd pour le serveur)'], 404);
+        $new = photos_changes()[$id] ?? [];
+        if ($slot['titre'] !== null) {
+            foreach (['titre' => 90, 'texte' => 260] as $k => $max) {
+                $v = clean_line($_POST[$k] ?? '', $max);
+                if ($v === '') json_out(['ok' => false, 'erreur' => 'Le titre et le texte ne peuvent pas être vides.'], 422);
+                if ($v === $slot[$k]) unset($new[$k]); else $new[$k] = $v;
+            }
+        }
+        if (!empty($_FILES['photo']) && ($_FILES['photo']['error'] ?? 0) !== UPLOAD_ERR_NO_FILE) {
+            [$file, $err] = photo_store($id, $_FILES['photo']);
+            if ($err) json_out(['ok' => false, 'erreur' => $err], 422);
+            $new['file'] = $file;
+        }
+        $err = photo_save($id, $new ?: null);
+        if ($err) json_out(['ok' => false, 'erreur' => $err], 500);
+        json_out(['ok' => true, 'photo' => photos_list()[$id]]);
+
+    case 'photo_origine':
+        if (!$isPost) json_out(['ok' => false], 405);
+        $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
+        $id = (string)($in['id'] ?? '');
+        if (!isset(photos_slots()[$id])) json_out(['ok' => false, 'erreur' => 'Photo inconnue'], 404);
+        $err = photo_save($id, null);
+        if ($err) json_out(['ok' => false, 'erreur' => $err], 500);
+        json_out(['ok' => true, 'photo' => photos_list()[$id]]);
 
     /* ----- Administrateurs (réservé au super-administrateur) ----- */
     case 'moi':

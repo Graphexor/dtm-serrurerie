@@ -13,6 +13,8 @@
     { email: 'vous@exemple.fr', created_at: ago(400), added_by: null, actif: true, super: true },
     { email: 'associe@exemple.fr', created_at: ago(100), added_by: 'vous@exemple.fr', actif: false, super: false }
   ];
+  var photos = (window.DTM_DEMO_PHOTOS || {}).photos || [], origine = JSON.parse(JSON.stringify(photos));
+  function photo(id) { return photos.filter(function (p) { return p.id === id; })[0]; }
   function find(id) { return devis.filter(function (d) { return d.id === id; })[0]; }
   function reply(obj) {
     return Promise.resolve(new Response(JSON.stringify(obj), { status: 200, headers: { 'Content-Type': 'application/json' } }));
@@ -21,7 +23,7 @@
   window.fetch = function (url, opt) {
     if (typeof url !== 'string' || url.indexOf('api.php?action=') !== 0) return realFetch(url, opt);
     var m = url.match(/action=([a-z_]+)(?:&range=(\d+))?/), action = m[1];
-    var body = opt && opt.body ? JSON.parse(opt.body) : {};
+    var body = opt && opt.body && !(opt.body instanceof FormData) ? JSON.parse(opt.body) : {};
     switch (action) {
       case 'stats':
         var s = JSON.parse(JSON.stringify(STATS[m[2] || '30'] || STATS['30']));
@@ -34,6 +36,16 @@
         d.statut = 'repondu'; d.reponse_montant = body.montant; d.reponse_date = body.date; d.reponse_message = body.message; d.reponse_at = ago(0);
         return reply({ ok: true });
       case 'supprimer': devis = devis.filter(function (d) { return d.id !== body.id; }); return reply({ ok: true });
+      case 'photos': return reply({ ok: true, photos: photos });
+      case 'photo_modifier':
+        var p = photo(opt.body.get('id'));
+        if (opt.body.get('titre')) { p.titre = p.nom = opt.body.get('titre'); p.texte = opt.body.get('texte'); }
+        if (opt.body.get('photo')) p.apercu = URL.createObjectURL(opt.body.get('photo'));
+        p.modifiee = true;
+        return reply({ ok: true });
+      case 'photo_origine':
+        photos = photos.map(function (x) { return x.id === body.id ? JSON.parse(JSON.stringify(origine.filter(function (o) { return o.id === x.id; })[0])) : x; });
+        return reply({ ok: true });
       case 'admins': return reply({ ok: true, admins: admins });
       case 'admin_ajouter':
         admins.push({ email: body.email, created_at: ago(0), added_by: 'vous@exemple.fr', actif: false, super: false });

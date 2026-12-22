@@ -16,7 +16,7 @@ const SITE  = 'https://www.dtmultiservices.fr';
 const TEL   = '07 78 93 98 45';
 const TEL_I = '+33778939845';
 const MAIL  = 'depannetoutmultiservices@gmail.com';
-const VER   = '10';                              // version des fichiers CSS/JS (cache)
+const VER   = '11';                              // version des fichiers CSS/JS (cache)
 
 $OUT      = __DIR__ . '/../site';
 $VILLES   = require __DIR__ . '/villes.php';
@@ -28,22 +28,22 @@ $WARN     = [];
 /* Légende de chaque photo (le nom du fichier décrit déjà l'image, pour Google Images) */
 $PHOTOS = [
     'cylindre-neuf-cles-porte-bois'          => 'Cylindre neuf avec ses clés sur une porte en bois',
-    'ouverture-porte-hall-immeuble'          => 'Ouverture d\'une porte d\'entrée d\'immeuble',
-    'ouverture-porte-appartement-serrure'    => 'Porte d\'entrée ouverte, clés dans la serrure',
-    'extraction-cylindre-bloque'             => 'Cylindre bloqué extrait de la serrure',
-    'mise-en-securite-vitrines-panneaux-bois'=> 'Vitrines de magasin protégées par des panneaux de bois',
-    'changement-cylindre-porte-entree'       => 'Essai des clés après changement du cylindre',
+    'ouverture-porte-claquee-serrurier' => 'Serrurier en train d\'ouvrir une porte d\'appartement',
+    'serrure-cassee-porte' => 'Serrure cassée, cylindre arraché, sur une porte rouge',
+    'mise-en-securite-vitrines-panneaux-bois'=> 'Vitrines protégées par des panneaux de bois avant une manifestation',
+    'changement-cylindre-cles-neuves' => 'Essai des clés neuves après changement du cylindre',
     'baie-vitree-fissuree'                   => 'Baie vitrée fissurée avant remplacement',
     'baie-vitree-vitrage-neuf'               => 'Baie vitrée après remplacement du vitrage',
-    'serrure-ancienne-usee'                  => 'Ancienne serrure usée sur une porte en bois',
+    'serrure-porte-usee' => 'Serrure usée sur une porte d\'entrée ancienne',
     'rideau-metallique-commerce-debloque'    => 'Commerce rouvert après déblocage du rideau métallique',
-    'ouverture-boite-aux-lettres'            => 'Boîte aux lettres ouverte pour changer sa serrure',
+    'ouverture-boite-aux-lettres-serrurier' => 'Changement de serrure d\'une boîte aux lettres',
     'changement-porte-entree-appartement'    => 'Porte d\'appartement remplacée et ajustée',
     'porte-cave-bois-verrous'                => 'Porte de cave en bois équipée de deux verrous',
     'changement-vitrage-fenetre-bois'        => 'Remplacement de vitrage sur fenêtre en bois',
     'porte-vitree-vitrage-neuf'              => 'Porte intérieure vitrée avec son vitrage neuf',
     'cloison-vitree-verriere-bureau'         => 'Cloison vitrée type verrière dans un bureau',
     'pose-verrou-haute-securite'             => 'Pose d\'un verrou en applique sur porte d\'entrée',
+    'cylindre-haute-securite-porte'          => 'Cylindre et rosace de sécurité posés sur une porte d\'entrée',
     'cylindre-europeen-neuf-porte'           => 'Cylindre européen neuf posé sur une porte',
     'installation-ferme-porte-groom-neuf'    => 'Ferme-porte neuf installé sur porte de hall',
     'ecran-visualisation-entree'             => 'Écran de visualisation posé à l\'entrée d\'un logement',
@@ -59,7 +59,8 @@ $PHOTOS = [
 ];
 
 /* Marques posées et dépannées (liste fournie par l'artisan) */
-$MARQUES = ['Fichet', 'Picard', 'Héraclès', 'Mottura', 'JPM', 'Bricard', 'Dierre', 'Vachette', 'Keso', 'Kaba', 'Muel', 'VAK'];
+$MARQUES = ['Fichet' => 'fichet.webp', 'Picard' => 'picard.svg', 'Héraclès' => 'heracles.webp', 'Mottura' => 'mottura.svg', 'JPM' => 'jpm.webp', 'Bricard' => 'bricard.webp',
+            'Dierre' => 'dierre.webp', 'Vachette' => 'vachette.webp', 'Keso' => 'keso.webp', 'Kaba' => 'kaba.svg', 'Muel' => 'muel.webp', 'VAK' => 'vak.webp'];
 
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 function jsonld(array $d): string {
@@ -84,7 +85,7 @@ function img(string $name, string $alt, string $attrs = 'loading="lazy"'): strin
     $f = $OUT . '/assets/img/' . $name . '.webp';
     if (!is_file($f)) throw new RuntimeException("Photo introuvable : $name");
     [$w, $hgt] = getimagesize($f);
-    return '<img src="/assets/img/' . $name . '.webp" alt="' . h($alt) . '" width="' . $w . '" height="' . $hgt . '" ' . $attrs . '>';
+    return '<img src="/assets/img/' . $name . '.webp" alt="' . h($alt) . '" width="' . $w . '" height="' . $hgt . '" data-ph="' . $name . '" ' . $attrs . '>';
 }
 /** Vérifie les longueurs recommandées pour Google. */
 function checkSeo(string $path, string $title, string $desc): void {
@@ -105,6 +106,10 @@ function page(array $p): string {
     $home = $p['path'] === '/';
     $pre = $home ? '' : '/';                            // ancres de l'accueil depuis les autres pages
     $devis = !empty($p['form']) ? '#devis' : '/#devis';
+    $nav = '';
+    foreach (['Accueil' => $home ? '#top' : '/', 'Dépannage' => $pre . '#depannage', 'Vitrerie' => $pre . '#vitrerie', 'Menuiserie' => $pre . '#menuiserie', 'Installation' => $pre . '#installation',
+              'Réalisations' => $pre . '#realisations', 'Tarifs' => '/tarifs/', 'Zones' => $pre . '#zones', 'FAQ' => $pre . '#faq', 'Devis' => $devis] as $l => $u)
+        $nav .= '<a href="' . $u . '"' . ($u === $p['path'] || $u === '#top' ? ' aria-current="page"' : '') . '>' . $l . '</a>';
     $ogImg = $p['og'] ?? 'cylindre-neuf-cles-porte-bois';
     return '<!DOCTYPE html>
 <html lang="fr">
@@ -132,7 +137,7 @@ function page(array $p): string {
 <!-- Google Analytics : chargé seulement après accord du visiteur (voir assets/js/main.js) -->
 ' . $ld . '
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#contenu">Aller au contenu</a>
 <div class="topbar">
   <div class="wrap topbar__in">
@@ -143,10 +148,11 @@ function page(array $p): string {
 <header class="header">
   <div class="wrap header__in">
     <a href="/" class="brand" aria-label="DTM Multiservices – accueil"><img src="/assets/img/logo-dtm-blanc.png" alt="Logo DTM Multiservices, serrurier à Aubervilliers" width="150" height="71"></a>
-    <nav class="nav" aria-label="Navigation principale">
-      <a href="' . $pre . '#depannage">Dépannage</a><a href="' . $pre . '#menuiserie">Menuiserie</a><a href="' . $pre . '#installation">Installation</a><a href="' . $pre . '#realisations">Réalisations</a><a href="/tarifs/">Tarifs</a><a href="' . $pre . '#zones">Zones</a><a href="' . $pre . '#faq">FAQ</a><a href="' . $devis . '">Devis</a>
+    <nav class="nav" id="menu" aria-label="Navigation principale">
+      ' . $nav . '
     </nav>
     <a class="btn btn--call" href="tel:' . TEL_I . '" data-track="tel_header">' . PHONE_SVG . TEL . '</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><span>Menu</span></button>
   </div>
 </header>
 <main id="contenu">
@@ -177,7 +183,7 @@ function footer(): string {
     </div>
     <div>
       <h4>Infos</h4>
-      <p><a href="/tarifs/">Tarifs</a><br><a href="/mentions-legales/">Mentions légales</a><br><a href="/confidentialite/">Confidentialité</a><br><a href="#" data-cookies>Gérer les cookies</a><br><a href="/admin/" rel="nofollow">Espace artisan</a></p>
+      <p><a href="/">Accueil</a><br><a href="/#vitrerie">Vitrerie</a><br><a href="/#menuiserie">Menuiserie</a><br><a href="/tarifs/">Tarifs</a><br><a href="/mentions-legales/">Mentions légales</a><br><a href="/confidentialite/">Confidentialité</a><br><a href="#" data-cookies>Gérer les cookies</a><br><a href="/admin/" rel="nofollow">Espace artisan</a></p>
     </div>
   </div>
   <p class="footer__legal wrap">© ' . date('Y') . ' DTM Multiservices · Serrurier, vitrier et menuisier · Aubervilliers et Île-de-France</p>
@@ -244,6 +250,13 @@ function faqLd(array $faq): array {
         ['@type' => 'Question', 'name' => $q[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q[1]]], $faq)];
 }
 
+/** Déclare une photo modifiable depuis l'espace artisan (rubrique, titre, texte ; titre null = photo seule). */
+function slot(string $photo, string $rubrique, ?string $titre = null, ?string $texte = null, string $nom = ''): void {
+    global $SLOTS, $PHOTOS;
+    $SLOTS[$photo] = ['rubrique' => $rubrique, 'nom' => $nom ?: ($titre ?? $PHOTOS[$photo]), 'alt' => $PHOTOS[$photo], 'titre' => $titre, 'texte' => $texte];
+}
+$SLOTS = [];
+
 /** Carte prestation avec photo. $p = [photo, titre, texte, tag?] ; photo null = carte texte. */
 function pcard(array $p): string {
     global $PHOTOS;
@@ -254,7 +267,7 @@ function pcard(array $p): string {
              . '<a class="pcard__link" href="#devis">Demander un devis offert →</a></div></article>';
     }
     return '<article class="pcard"><div class="pcard__img">' . img($photo, $PHOTOS[$photo]) . $tag . '</div>'
-         . '<div class="pcard__b"><h3>' . h($titre) . '</h3><p>' . h($texte) . '</p></div></article>';
+         . '<div class="pcard__b"><h3 data-t="' . $photo . '">' . h($titre) . '</h3><p data-x="' . $photo . '">' . h($texte) . '</p></div></article>';
 }
 
 $sitemap = [];
@@ -264,26 +277,32 @@ $sitemap = [];
    ===================================================================== */
 // RÈGLE : une photo n'apparaît qu'UNE fois sur l'accueil (le script s'arrête en cas de doublon).
 $DEPANNAGE = [
-    ['ouverture-porte-appartement-serrure', 'Ouverture de porte claquée ou fermée', 'Clés oubliées à l\'intérieur, perdues ou volées : ouverture fine sans casse dans la grande majorité des cas, de jour comme de nuit.', 'Urgence 24h/24'],
-    ['extraction-cylindre-bloque', 'Clé cassée, serrure bloquée', 'Extraction du morceau de clé, déblocage de la serrure, remplacement du cylindre sur place s\'il est abîmé.'],
-    ['mise-en-securite-vitrines-panneaux-bois', 'Mise en sécurité après effraction', 'Porte forcée ou vitrine brisée : on ferme tout de suite avec des panneaux solides, puis on répare.', 'Cambriolage'],
-    ['changement-cylindre-porte-entree', 'Changement de cylindre', 'Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.'],
-    ['baie-vitree-fissuree', 'Vitre, baie vitrée, vitrine cassée', 'Mise en sécurité immédiate puis remplacement du vitrage : simple, double vitrage, feuilleté pour les commerces.'],
-    ['serrure-ancienne-usee', 'Serrure usée ou qui force', 'Clé qui tourne mal, gâche décalée, serrure en fin de vie : réglage ou remplacement pour refermer sans forcer.'],
+    ['ouverture-porte-claquee-serrurier', 'Ouverture de porte claquée ou fermée', 'Clés oubliées à l\'intérieur, perdues ou volées : ouverture fine sans casse dans la grande majorité des cas, de jour comme de nuit.', 'Urgence 24h/24'],
+    ['serrure-cassee-porte', 'Clé cassée, serrure bloquée', 'Extraction du morceau de clé, déblocage de la serrure, remplacement du cylindre sur place s\'il est abîmé.'],
+    ['changement-cylindre-cles-neuves', 'Changement de cylindre', 'Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.'],
+    ['mise-en-securite-vitrines-panneaux-bois', 'Protection de vitrine avant une manifestation', 'Commerces, agences, banques : pose de panneaux de bois sur mesure devant vos vitrines, pour éviter la casse.', 'Manifestation'],
+    ['serrure-porte-usee', 'Serrure usée ou qui force', 'Clé qui tourne mal, gâche décalée, serrure en fin de vie : réglage ou remplacement pour refermer sans forcer.'],
     ['rideau-metallique-commerce-debloque', 'Rideau métallique ou volet bloqué', 'Commerce qui ne peut plus ouvrir, volet roulant coincé : déblocage, réparation et motorisation.'],
-    ['ouverture-boite-aux-lettres', 'Boîte aux lettres, cave et box', 'Ouverture et changement de serrure de boîte aux lettres, ouverture de cave, de box ou de local technique.'],
+    ['ouverture-boite-aux-lettres-serrurier', 'Boîte aux lettres, cave et box', 'Ouverture et changement de serrure de boîte aux lettres, ouverture de cave, de box ou de local technique.'],
+    [null, 'Mise en sécurité après effraction', 'Porte forcée ou vitrine brisée : nous fermons tout de suite avec des panneaux solides, puis nous réparons. Facture détaillée pour votre assurance.', 'Cambriolage'],
+];
+$VITRERIE = [
+    ['vitrine-cassee-commerce-ile-de-france', 'Vitrines de commerce', 'Vitrine cassée ou étoilée : mise en sécurité immédiate, prise de mesures puis pose d\'un vitrage feuilleté.', 'Urgence 24h/24'],
+    ['baie-vitree-fissuree', 'Vitre cassée ou fissurée', 'Fenêtre, porte-fenêtre ou carreau de porte : dépose du verre abîmé et pose d\'un vitrage neuf aux bonnes dimensions.'],
+    ['baie-vitree-vitrage-neuf', 'Baies vitrées et double vitrage', 'Remplacement du vitrage seul quand le cadre est bon : simple, double ou feuilleté, pour retrouver confort et isolation.'],
+    ['porte-vitree-vitrage-neuf', 'Portes vitrées', 'Changement du vitrage d\'une porte intérieure ou d\'une porte d\'immeuble, verre clair, dépoli ou feuilleté.'],
+    ['cloison-vitree-verriere-bureau', 'Cloisons vitrées et verrières', 'Séparer un bureau ou une pièce sans perdre la lumière : montage de la structure et pose des vitrages.'],
+    [null, 'Miroirs, verre sur mesure et films', 'Vitres et miroirs coupés à vos dimensions, films posés sur vos vitrages existants. Envoyez-nous les mesures ou une photo, nous vous répondons avec un prix.', 'Sur mesure'],
 ];
 $MENUISERIE = [
     ['changement-porte-entree-appartement', 'Portes d\'entrée et portes intérieures', 'Porte abîmée, trop faible ou forcée : dépose, pose de la nouvelle porte ou du bloc-porte complet, ajustement et serrure.'],
     ['porte-cave-bois-verrous', 'Portes de cave et de service', 'Porte en bois pleine, renforcée et ajustée aux vieux murs, avec verrous et poignée de tirage.'],
-    ['changement-vitrage-fenetre-bois', 'Fenêtres', 'Pose de fenêtres bois, PVC ou alu, remplacement du vitrage, réglage des fenêtres qui ferment mal.'],
-    ['porte-vitree-vitrage-neuf', 'Portes vitrées', 'Changement du vitrage d\'une porte intérieure ou d\'une porte d\'immeuble, verre clair, dépoli ou feuilleté.'],
-    ['cloison-vitree-verriere-bureau', 'Cloisons vitrées et verrières', 'Séparer un bureau ou une pièce sans perdre la lumière : montage de la structure et pose des vitrages.'],
-    [null, 'Réparation, réglage et rabotage', 'Chambranle arraché après effraction, gâche fendue, porte qui frotte ou force sur la serrure : nous remettons la porte et son cadre en état, et changeons charnières et poignées.', 'Réparation'],
+    ['changement-vitrage-fenetre-bois', 'Fenêtres', 'Pose de fenêtres bois, PVC ou alu, réparation et réglage des fenêtres qui ferment mal.'],
+    [null, 'Réparation, réglage et rabotage', 'Chambranle arraché après effraction, gâche fendue, porte qui frotte ou force sur la serrure : nous remettons la porte et son cadre en état.', 'Réparation'],
 ];
 $INSTALL = [
     ['pose-verrou-haute-securite', 'Verrou haute sécurité', 'Verrou en applique ou à cylindre, cornière anti-pince : une protection supplémentaire, sans changer la porte.'],
-    ['cylindre-europeen-neuf-porte', 'Cylindre haute sécurité et A2P', 'Cylindres anti-crochetage et anti-casse, clés protégées par carte de propriété, plusieurs serrures sur la même clé.'],
+    ['cylindre-haute-securite-porte', 'Cylindre haute sécurité et A2P', 'Cylindres anti-crochetage et anti-casse, clés protégées par carte de propriété, plusieurs serrures sur la même clé.'],
     ['installation-ferme-porte-groom-neuf', 'Ferme-porte (groom)', 'Pour les halls d\'immeuble, commerces et bureaux : pose, remplacement et réglage pour une fermeture douce.'],
     ['ecran-visualisation-entree', 'Caméra, alarme, digicode', 'Voir qui est à la porte, filtrer les accès, être alerté : installation, réglage et programmation de vos appareils.'],
     [null, 'Serrure 3 points et multipoints', 'Serrure en applique, à encastrer ou carénée, jusqu\'aux modèles certifiés A2P, pour renforcer nettement votre porte d\'entrée. Blindage de porte possible.', 'Sécurité'],
@@ -322,15 +341,25 @@ $FAQ_HOME = [
     ["Quels moyens de paiement acceptez-vous ?", "Carte bancaire, espèces et virement. Une facture détaillée vous est remise après chaque intervention."],
 ];
 
+slot('cylindre-neuf-cles-porte-bois', 'Haut de page', null, null, 'Grande photo d\'accueil');
+slot('cylindre-europeen-neuf-porte', 'Haut de page', null, null, 'Petite photo d\'accueil');
+foreach (['Dépannage' => $DEPANNAGE, 'Vitrerie' => $VITRERIE, 'Menuiserie' => $MENUISERIE, 'Installation' => $INSTALL] as $rub => $cartes)
+    foreach ($cartes as $c) if ($c[0] !== null) slot($c[0], $rub, $c[1], $c[2]);
+
 $zones = '<li class="is-home"><a href="/">Aubervilliers <small>93300 · notre base</small></a></li>';
 foreach ($VILLES as $slug => $v) $zones .= '<li><a href="/serrurier-' . $slug . '/">' . h($v['nom']) . ' <small>' . h($v['cp']) . '</small></a></li>';
 
 $galerie = '';
 foreach ($GALERIE as [$av, $ap, $titre, $texte]) {
     $galerie .= '<figure class="ba"><div class="ba__in"><div>' . img($av, $PHOTOS[$av]) . '<span class="ba__t">Avant</span></div><div>' . img($ap, $PHOTOS[$ap]) . '<span class="ba__t ba__t--on">Après</span></div></div>'
-        . '<figcaption><b>' . h($titre) . '</b>' . h($texte) . '</figcaption></figure>';
+        . '<figcaption><b data-t="' . $ap . '">' . h($titre) . '</b><span data-x="' . $ap . '">' . h($texte) . '</span></figcaption></figure>';
+    slot($av, 'Réalisations (avant / après)', null, null, $titre . ' : AVANT');
+    slot($ap, 'Réalisations (avant / après)', $titre, $texte, $titre . ' : APRÈS');
 }
-$marques = implode('', array_map(fn($m) => '<li>' . h($m) . '</li>', $MARQUES));
+$marques = implode('', array_map(function ($m, $f) use ($OUT) {
+    if (!is_file("$OUT/assets/img/marques/$f")) throw new RuntimeException("Logo introuvable : $f");
+    return '<li><img src="/assets/img/marques/' . $f . '" alt="' . h($m) . '" width="150" height="50" loading="lazy"></li>';
+}, array_keys($MARQUES), $MARQUES));
 $videos = '';
 foreach ($VIDEOS as [$v, $titre, $desc]) {
     $videos .= '<figure class="vid"><video controls muted playsinline preload="none" poster="/assets/video/' . $v . '.webp" width="540" height="960" aria-label="' . h($desc) . '"><source src="/assets/video/' . $v . '.mp4" type="video/mp4"></video><figcaption>' . h($titre) . '</figcaption></figure>';
@@ -345,7 +374,7 @@ $homeBody = '
       <p class="hero__lead">Porte claquée, serrure bloquée, vitrine cassée&nbsp;? Basés à Aubervilliers, nous sommes chez vous en quelques minutes, et rapidement partout en Île-de-France. Le prix vous est annoncé avant le déplacement.</p>
       <div class="hero__ctas">
         <a class="btn btn--primary btn--lg" href="tel:' . TEL_I . '" data-track="tel_hero">' . PHONE_SVG . 'Appeler maintenant</a>
-        <a class="btn btn--ghost btn--lg" href="#devis">Demander mon devis offert</a>
+        <a class="btn btn--ghost btn--lg" href="#devis">Demander mon devis</a>
       </div>
       <ul class="hero__proof">
         <li><b>5 min</b><span>à Aubervilliers, notre base</span></li>
@@ -355,7 +384,7 @@ $homeBody = '
     </div>
     <div class="hero__visual" aria-hidden="true">
       <figure class="ph ph--a">' . img('cylindre-neuf-cles-porte-bois', '', 'fetchpriority="high"') . '</figure>
-      <figure class="ph ph--b">' . img('ouverture-porte-hall-immeuble', '') . '</figure>
+      <figure class="ph ph--b">' . img('cylindre-europeen-neuf-porte', '') . '</figure>
       <div class="badge-float">
         <span class="badge-float__k">Intervention</span>
         <span class="badge-float__v">Cylindre neuf posé</span>
@@ -377,7 +406,7 @@ $homeBody = '
 <section class="section" id="depannage">
   <div class="wrap">
     <header class="section__head section__head--split">
-      <div><p class="eyebrow eyebrow--dark">Dépannage 24h/24</p><h2>Dépannage serrurerie et vitrerie à Aubervilliers</h2></div>
+      <div><p class="eyebrow eyebrow--dark">Dépannage 24h/24</p><h2>Dépannage serrurerie à Aubervilliers, jour et nuit</h2></div>
       <p>Une urgence&nbsp;? Nous intervenons jour et nuit pour les particuliers, les commerces, les syndics et les bailleurs, à Aubervilliers et dans toute l\'Île-de-France.</p>
     </header>
     <div class="pcards">' . implode('', array_map('pcard', $DEPANNAGE)) . '</div>
@@ -404,17 +433,27 @@ $homeBody = '
   </div>
 </section>
 
-<section class="section section--soft" id="menuiserie">
+<section class="section section--soft" id="vitrerie">
   <div class="wrap">
     <header class="section__head section__head--split">
-      <div><p class="eyebrow eyebrow--dark">Menuiserie</p><h2>Menuisier à Aubervilliers : portes, fenêtres et vitrages</h2></div>
-      <p>Une serrure ne protège que si la porte tient. Nous remplaçons et réparons portes, cadres et fenêtres en bois, pour un travail complet, de la menuiserie à la serrure.</p>
+      <div><p class="eyebrow eyebrow--dark">Vitrerie</p><h2>Vitrier à Aubervilliers&nbsp;: vitres, vitrines et baies vitrées</h2></div>
+      <p>Vitre cassée chez vous ou vitrine brisée dans votre commerce&nbsp;? Nous mettons en sécurité tout de suite, puis nous remplaçons le vitrage sur mesure.</p>
     </header>
-    <div class="pcards pcards--3">' . implode('', array_map('pcard', $MENUISERIE)) . '</div>
+    <div class="pcards pcards--3">' . implode('', array_map('pcard', $VITRERIE)) . '</div>
   </div>
 </section>
 
-<section class="section" id="installation">
+<section class="section" id="menuiserie">
+  <div class="wrap">
+    <header class="section__head section__head--split">
+      <div><p class="eyebrow eyebrow--dark">Menuiserie</p><h2>Menuisier à Aubervilliers&nbsp;: portes et fenêtres</h2></div>
+      <p>Une serrure ne protège que si la porte tient. Nous remplaçons et réparons portes, cadres et fenêtres, pour un travail complet, de la menuiserie à la serrure.</p>
+    </header>
+    <div class="pcards">' . implode('', array_map('pcard', $MENUISERIE)) . '</div>
+  </div>
+</section>
+
+<section class="section section--soft" id="installation">
   <div class="wrap">
     <header class="section__head section__head--split">
       <div><p class="eyebrow eyebrow--dark">Installation sur rendez-vous</p><h2>Installation et sécurisation, sans urgence</h2></div>
@@ -461,7 +500,7 @@ $areas = [['@type' => 'City', 'name' => 'Aubervilliers']];
 foreach ($VILLES as $v) $areas[] = ['@type' => ($v['type'] ?? (str_starts_with($v['nom'], 'Paris') ? 'AdministrativeArea' : 'City')), 'name' => villeNom($v)];
 $areas[] = ['@type' => 'AdministrativeArea', 'name' => 'Île-de-France'];
 $offers = [];
-foreach (array_merge($DEPANNAGE, $MENUISERIE, $INSTALL) as $s) $offers[] = ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => $s[1]]];
+foreach (array_merge($DEPANNAGE, $VITRERIE, $MENUISERIE, $INSTALL) as $s) $offers[] = ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => $s[1]]];
 
 // Garde-fou : aucune photo en double sur l'accueil
 preg_match_all('~<img src="/assets/img/([^"]+)\.webp"~', $homeBody, $m);
@@ -523,7 +562,7 @@ foreach ($VILLES as $slug => $v) {
     $secteurs = implode('', array_map(fn($s) => '<li>' . h($s) . '</li>', $v['secteurs']));
     $services = implode('', array_map(fn($s) => '<article class="svc"><h3>' . h($s[0]) . '</h3><p>' . h($s[1]) . '</p></article>', $SERVICES));
     $photos = '';
-    foreach ($v['photos'] as $ph) $photos .= '<figure class="g">' . img($ph, $PHOTOS[$ph]) . '<figcaption>' . h($PHOTOS[$ph]) . '</figcaption></figure>';
+    foreach ($v['photos'] as $ph) $photos .= '<figure class="g">' . img($ph, $PHOTOS[$ph]) . '<figcaption data-c="' . $ph . '">' . h($PHOTOS[$ph]) . '</figcaption></figure>';
     $voisines = implode('', array_map(fn($s) => '<li><a href="/serrurier-' . $s . '/">Serrurier ' . h($VILLES[$s]['nom']) . ' <small>' . $VILLES[$s]['cp'] . '</small></a></li>', $v['voisines']));
     $texte = implode('', array_map(fn($t) => '<p>' . h($t) . '</p>', $v['texte']));
     $estDep = ($v['type'] ?? '') === 'AdministrativeArea';
@@ -538,7 +577,7 @@ foreach ($VILLES as $slug => $v) {
     <p class="hero__lead">' . h($v['accroche']) . ' Prix annoncé avant le déplacement, devis offert.</p>
     <div class="hero__ctas">
       <a class="btn btn--primary btn--lg" href="tel:' . TEL_I . '" data-track="tel_hero_' . $slug . '">' . PHONE_SVG . 'Appeler le ' . TEL . '</a>
-      <a class="btn btn--ghost btn--lg" href="#devis">Demander mon devis offert</a>
+      <a class="btn btn--ghost btn--lg" href="#devis">Demander mon devis</a>
     </div>
   </div>
 </section>
@@ -711,6 +750,11 @@ foreach ($legal as $path => [$titre, $desc, $html]) {
     $sitemap[] = [$path, '0.2', 'yearly'];
     echo "✔ $path\n";
 }
+
+/* ---------- Photos modifiables depuis l'espace artisan (site/app/photos.php) ---------- */
+foreach ($PHOTOS as $n => $c) if (!isset($SLOTS[$n]) && is_file("$OUT/assets/img/$n.webp")) slot($n, 'Pages ville');
+file_put_contents($OUT . '/app/photos.php', "<?php\n// Généré par dev/build-pages.php : photos que l'artisan peut remplacer. Ne pas modifier à la main.\nreturn " . var_export($SLOTS, true) . ";\n");
+echo '✔ app/photos.php (' . count($SLOTS) . " photos modifiables)\n";
 
 /* ---------- Sitemap ---------- */
 $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";

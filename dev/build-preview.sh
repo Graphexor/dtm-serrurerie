@@ -25,6 +25,9 @@ curl -s -c "$JAR" -b "$JAR" -o /dev/null -X POST "$B/admin/login.php" --data-url
 STATS="{"
 for r in 7 30 90; do STATS="$STATS\"$r\":$(curl -s -b "$JAR" "$B/admin/api.php?action=stats&range=$r"),"; done
 STATS="${STATS%,}}"
+PHOTOS="$(mktemp)"; trap 'rm -f "$JAR" "$PHOTOS"' EXIT
+{ printf 'window.DTM_DEMO_PHOTOS='; curl -s -b "$JAR" "$B/admin/api.php?action=photos"; printf ';\n'; } > "$PHOTOS"
+grep -q '"photos":\[{' "$PHOTOS" || { echo "Échec : liste des photos vide" >&2; exit 1; }
 curl -s -b "$JAR" "$B/admin/" \
   | sed "s#$MAIL#vous@exemple.fr#g; s#>DJ<#>VO<#" \
   | sed 's#<form method="post" action="logout.php">.*</form>#<a class="side__logout" href="../">Quitter la démo</a>#' \
@@ -33,7 +36,7 @@ curl -s -b "$JAR" "$B/admin/" \
   | sed 's#<body>#<body><div style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:99;background:\#FFB547;color:\#070A1C;font:700 13px Manrope,sans-serif;padding:6px 14px;border-radius:0 0 10px 10px">Démonstration : données fictives. Sur le site en ligne, l\x27accès est protégé par mot de passe.</div>#' \
   > "$OUT/admin/index.html"
 grep -q 'DTM_DEMO_STATS' "$OUT/admin/index.html" || { echo "Échec : connexion locale à l'espace artisan impossible" >&2; exit 1; }
-cp "$ROOT/dev/preview/demo-api.js" "$OUT/admin/demo-api.js"
+cat "$PHOTOS" "$ROOT/dev/preview/demo-api.js" > "$OUT/admin/demo-api.js"
 
 # --- Chemins, noindex, formulaire ---
 find "$OUT" -name '*.html' -print0 | while IFS= read -r -d '' f; do

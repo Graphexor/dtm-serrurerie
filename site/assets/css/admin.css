@@ -167,3 +167,24 @@ button{font:inherit;color:inherit}
 .side__foot>div{min-width:0}
 .side__foot b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side__foot small{display:block;color:#9AA0C8}
+
+/* photos du site */
+.ph__rub{font-size:16px;margin:26px 0 12px}
+.ph__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.ph__c{display:grid;gap:4px;align-content:start;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 8px 12px;cursor:pointer}
+.ph__c:hover{border-color:var(--blue)}
+.ph__c img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;background:var(--bg);margin-bottom:4px}
+.ph__c b{font-size:13.5px;line-height:1.35;padding:0 4px}
+.ph__c small{font-size:12px;font-weight:700;color:var(--blue);padding:0 4px}
+.pedit{border:0;border-radius:18px;padding:24px;width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);color:var(--text)}
+.pedit::backdrop{background:rgba(10,13,35,.6)}
+.pedit form,#pedit-txt{display:grid;gap:14px}
+.pedit h2{font-size:19px;margin:0}
+.pedit__img{background:var(--bg);border-radius:12px;overflow:hidden}
+.pedit__img img{display:block;width:100%;height:240px;object-fit:contain}
+.pedit__file{position:relative;cursor:pointer;text-align:center;justify-content:center}
+.pedit__file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pedit__file:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+#pedit-txt label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+#pedit-txt input,#pedit-txt textarea{font:500 14px var(--body);color:var(--text);padding:11px 12px;border:1.5px solid var(--line);border-radius:10px}
+[hidden]{display:none!important}

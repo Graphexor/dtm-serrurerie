@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=10">
+<link rel="stylesheet" href="/assets/css/style.css?v=11">
 <!-- Google Analytics : chargé seulement après accord du visiteur (voir assets/js/main.js) -->
 <script type="application/ld+json">{
     "@context": "https://schema.org",
@@ -160,13 +160,6 @@
                 "@type": "Offer",
                 "itemOffered": {
                     "@type": "Service",
-                    "name": "Mise en sécurité après effraction"
-                }
-            },
-            {
-                "@type": "Offer",
-                "itemOffered": {
-                    "@type": "Service",
                     "name": "Changement de cylindre"
                 }
             },
@@ -174,7 +167,7 @@
                 "@type": "Offer",
                 "itemOffered": {
                     "@type": "Service",
-                    "name": "Vitre, baie vitrée, vitrine cassée"
+                    "name": "Protection de vitrine avant une manifestation"
                 }
             },
             {
@@ -202,6 +195,55 @@
                 "@type": "Offer",
                 "itemOffered": {
                     "@type": "Service",
+                    "name": "Mise en sécurité après effraction"
+                }
+            },
+            {
+                "@type": "Offer",
+                "itemOffered": {
+                    "@type": "Service",
+                    "name": "Vitrines de commerce"
+                }
+            },
+            {
+                "@type": "Offer",
+                "itemOffered": {
+                    "@type": "Service",
+                    "name": "Vitre cassée ou fissurée"
+                }
+            },
+            {
+                "@type": "Offer",
+                "itemOffered": {
+                    "@type": "Service",
+                    "name": "Baies vitrées et double vitrage"
+                }
+            },
+            {
+                "@type": "Offer",
+                "itemOffered": {
+                    "@type": "Service",
+                    "name": "Portes vitrées"
+                }
+            },
+            {
+                "@type": "Offer",
+                "itemOffered": {
+                    "@type": "Service",
+                    "name": "Cloisons vitrées et verrières"
+                }
+            },
+            {
+                "@type": "Offer",
+                "itemOffered": {
+                    "@type": "Service",
+                    "name": "Miroirs, verre sur mesure et films"
+                }
+            },
+            {
+                "@type": "Offer",
+                "itemOffered": {
+                    "@type": "Service",
                     "name": "Portes d'entrée et portes intérieures"
                 }
             },
@@ -217,20 +259,6 @@
                 "itemOffered": {
                     "@type": "Service",
                     "name": "Fenêtres"
-                }
-            },
-            {
-                "@type": "Offer",
-                "itemOffered": {
-                    "@type": "Service",
-                    "name": "Portes vitrées"
-                }
-            },
-            {
-                "@type": "Offer",
-                "itemOffered": {
-                    "@type": "Service",
-                    "name": "Cloisons vitrées et verrières"
                 }
             },
             {
@@ -466,7 +494,7 @@
     "uploadDate": "2026-12-22"
 }</script>
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#contenu">Aller au contenu</a>
 <div class="topbar">
   <div class="wrap topbar__in">
@@ -477,10 +505,11 @@
 <header class="header">
   <div class="wrap header__in">
     <a href="/" class="brand" aria-label="DTM Multiservices – accueil"><img src="/assets/img/logo-dtm-blanc.png" alt="Logo DTM Multiservices, serrurier à Aubervilliers" width="150" height="71"></a>
-    <nav class="nav" aria-label="Navigation principale">
-      <a href="#depannage">Dépannage</a><a href="#menuiserie">Menuiserie</a><a href="#installation">Installation</a><a href="#realisations">Réalisations</a><a href="/tarifs/">Tarifs</a><a href="#zones">Zones</a><a href="#faq">FAQ</a><a href="#devis">Devis</a>
+    <nav class="nav" id="menu" aria-label="Navigation principale">
+      <a href="#top" aria-current="page">Accueil</a><a href="#depannage">Dépannage</a><a href="#vitrerie">Vitrerie</a><a href="#menuiserie">Menuiserie</a><a href="#installation">Installation</a><a href="#realisations">Réalisations</a><a href="/tarifs/">Tarifs</a><a href="#zones">Zones</a><a href="#faq">FAQ</a><a href="#devis">Devis</a>
     </nav>
     <a class="btn btn--call" href="tel:+33778939845" data-track="tel_header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>07 78 93 98 45</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><span>Menu</span></button>
   </div>
 </header>
 <main id="contenu">
@@ -493,7 +522,7 @@
       <p class="hero__lead">Porte claquée, serrure bloquée, vitrine cassée&nbsp;? Basés à Aubervilliers, nous sommes chez vous en quelques minutes, et rapidement partout en Île-de-France. Le prix vous est annoncé avant le déplacement.</p>
       <div class="hero__ctas">
         <a class="btn btn--primary btn--lg" href="tel:+33778939845" data-track="tel_hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>Appeler maintenant</a>
-        <a class="btn btn--ghost btn--lg" href="#devis">Demander mon devis offert</a>
+        <a class="btn btn--ghost btn--lg" href="#devis">Demander mon devis</a>
       </div>
       <ul class="hero__proof">
         <li><b>5 min</b><span>à Aubervilliers, notre base</span></li>
@@ -502,8 +531,8 @@
       </ul>
     </div>
     <div class="hero__visual" aria-hidden="true">
-      <figure class="ph ph--a"><img src="/assets/img/cylindre-neuf-cles-porte-bois.webp" alt="" width="750" height="1000" fetchpriority="high"></figure>
-      <figure class="ph ph--b"><img src="/assets/img/ouverture-porte-hall-immeuble.webp" alt="" width="528" height="944" loading="lazy"></figure>
+      <figure class="ph ph--a"><img src="/assets/img/cylindre-neuf-cles-porte-bois.webp" alt="" width="750" height="1000" data-ph="cylindre-neuf-cles-porte-bois" fetchpriority="high"></figure>
+      <figure class="ph ph--b"><img src="/assets/img/cylindre-europeen-neuf-porte.webp" alt="" width="750" height="1000" data-ph="cylindre-europeen-neuf-porte" loading="lazy"></figure>
       <div class="badge-float">
         <span class="badge-float__k">Intervention</span>
         <span class="badge-float__v">Cylindre neuf posé</span>
@@ -525,10 +554,10 @@
 <section class="section" id="depannage">
   <div class="wrap">
     <header class="section__head section__head--split">
-      <div><p class="eyebrow eyebrow--dark">Dépannage 24h/24</p><h2>Dépannage serrurerie et vitrerie à Aubervilliers</h2></div>
+      <div><p class="eyebrow eyebrow--dark">Dépannage 24h/24</p><h2>Dépannage serrurerie à Aubervilliers, jour et nuit</h2></div>
       <p>Une urgence&nbsp;? Nous intervenons jour et nuit pour les particuliers, les commerces, les syndics et les bailleurs, à Aubervilliers et dans toute l'Île-de-France.</p>
     </header>
-    <div class="pcards"><article class="pcard"><div class="pcard__img"><img src="/assets/img/ouverture-porte-appartement-serrure.webp" alt="Porte d&#039;entrée ouverte, clés dans la serrure" width="750" height="1000" loading="lazy"><span class="tag">Urgence 24h/24</span></div><div class="pcard__b"><h3>Ouverture de porte claquée ou fermée</h3><p>Clés oubliées à l&#039;intérieur, perdues ou volées : ouverture fine sans casse dans la grande majorité des cas, de jour comme de nuit.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/extraction-cylindre-bloque.webp" alt="Cylindre bloqué extrait de la serrure" width="656" height="403" loading="lazy"></div><div class="pcard__b"><h3>Clé cassée, serrure bloquée</h3><p>Extraction du morceau de clé, déblocage de la serrure, remplacement du cylindre sur place s&#039;il est abîmé.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/mise-en-securite-vitrines-panneaux-bois.webp" alt="Vitrines de magasin protégées par des panneaux de bois" width="750" height="1000" loading="lazy"><span class="tag">Cambriolage</span></div><div class="pcard__b"><h3>Mise en sécurité après effraction</h3><p>Porte forcée ou vitrine brisée : on ferme tout de suite avec des panneaux solides, puis on répare.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/changement-cylindre-porte-entree.webp" alt="Essai des clés après changement du cylindre" width="525" height="390" loading="lazy"></div><div class="pcard__b"><h3>Changement de cylindre</h3><p>Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/baie-vitree-fissuree.webp" alt="Baie vitrée fissurée avant remplacement" width="1000" height="753" loading="lazy"></div><div class="pcard__b"><h3>Vitre, baie vitrée, vitrine cassée</h3><p>Mise en sécurité immédiate puis remplacement du vitrage : simple, double vitrage, feuilleté pour les commerces.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/serrure-ancienne-usee.webp" alt="Ancienne serrure usée sur une porte en bois" width="675" height="1000" loading="lazy"></div><div class="pcard__b"><h3>Serrure usée ou qui force</h3><p>Clé qui tourne mal, gâche décalée, serrure en fin de vie : réglage ou remplacement pour refermer sans forcer.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/rideau-metallique-commerce-debloque.webp" alt="Commerce rouvert après déblocage du rideau métallique" width="1000" height="551" loading="lazy"></div><div class="pcard__b"><h3>Rideau métallique ou volet bloqué</h3><p>Commerce qui ne peut plus ouvrir, volet roulant coincé : déblocage, réparation et motorisation.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/ouverture-boite-aux-lettres.webp" alt="Boîte aux lettres ouverte pour changer sa serrure" width="656" height="352" loading="lazy"></div><div class="pcard__b"><h3>Boîte aux lettres, cave et box</h3><p>Ouverture et changement de serrure de boîte aux lettres, ouverture de cave, de box ou de local technique.</p></div></article></div>
+    <div class="pcards"><article class="pcard"><div class="pcard__img"><img src="/assets/img/ouverture-porte-claquee-serrurier.webp" alt="Serrurier en train d&#039;ouvrir une porte d&#039;appartement" width="576" height="573" data-ph="ouverture-porte-claquee-serrurier" loading="lazy"><span class="tag">Urgence 24h/24</span></div><div class="pcard__b"><h3 data-t="ouverture-porte-claquee-serrurier">Ouverture de porte claquée ou fermée</h3><p data-x="ouverture-porte-claquee-serrurier">Clés oubliées à l&#039;intérieur, perdues ou volées : ouverture fine sans casse dans la grande majorité des cas, de jour comme de nuit.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/serrure-cassee-porte.webp" alt="Serrure cassée, cylindre arraché, sur une porte rouge" width="576" height="486" data-ph="serrure-cassee-porte" loading="lazy"></div><div class="pcard__b"><h3 data-t="serrure-cassee-porte">Clé cassée, serrure bloquée</h3><p data-x="serrure-cassee-porte">Extraction du morceau de clé, déblocage de la serrure, remplacement du cylindre sur place s&#039;il est abîmé.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/changement-cylindre-cles-neuves.webp" alt="Essai des clés neuves après changement du cylindre" width="548" height="400" data-ph="changement-cylindre-cles-neuves" loading="lazy"></div><div class="pcard__b"><h3 data-t="changement-cylindre-cles-neuves">Changement de cylindre</h3><p data-x="changement-cylindre-cles-neuves">Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/mise-en-securite-vitrines-panneaux-bois.webp" alt="Vitrines protégées par des panneaux de bois avant une manifestation" width="750" height="1000" data-ph="mise-en-securite-vitrines-panneaux-bois" loading="lazy"><span class="tag">Manifestation</span></div><div class="pcard__b"><h3 data-t="mise-en-securite-vitrines-panneaux-bois">Protection de vitrine avant une manifestation</h3><p data-x="mise-en-securite-vitrines-panneaux-bois">Commerces, agences, banques : pose de panneaux de bois sur mesure devant vos vitrines, pour éviter la casse.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/serrure-porte-usee.webp" alt="Serrure usée sur une porte d&#039;entrée ancienne" width="1000" height="815" data-ph="serrure-porte-usee" loading="lazy"></div><div class="pcard__b"><h3 data-t="serrure-porte-usee">Serrure usée ou qui force</h3><p data-x="serrure-porte-usee">Clé qui tourne mal, gâche décalée, serrure en fin de vie : réglage ou remplacement pour refermer sans forcer.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/rideau-metallique-commerce-debloque.webp" alt="Commerce rouvert après déblocage du rideau métallique" width="1000" height="551" data-ph="rideau-metallique-commerce-debloque" loading="lazy"></div><div class="pcard__b"><h3 data-t="rideau-metallique-commerce-debloque">Rideau métallique ou volet bloqué</h3><p data-x="rideau-metallique-commerce-debloque">Commerce qui ne peut plus ouvrir, volet roulant coincé : déblocage, réparation et motorisation.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/ouverture-boite-aux-lettres-serrurier.webp" alt="Changement de serrure d&#039;une boîte aux lettres" width="656" height="356" data-ph="ouverture-boite-aux-lettres-serrurier" loading="lazy"></div><div class="pcard__b"><h3 data-t="ouverture-boite-aux-lettres-serrurier">Boîte aux lettres, cave et box</h3><p data-x="ouverture-boite-aux-lettres-serrurier">Ouverture et changement de serrure de boîte aux lettres, ouverture de cave, de box ou de local technique.</p></div></article><article class="pcard pcard--text"><div class="pcard__b"><span class="tag">Cambriolage</span><h3>Mise en sécurité après effraction</h3><p>Porte forcée ou vitrine brisée : nous fermons tout de suite avec des panneaux solides, puis nous réparons. Facture détaillée pour votre assurance.</p><a class="pcard__link" href="#devis">Demander un devis offert →</a></div></article></div>
     <div class="urgence">
       <div><b>Porte claquée, clé perdue, effraction&nbsp;?</b><span>Ne forcez pas la serrure : appelez, on vous dit tout de suite quand on arrive et combien ça coûte.</span></div>
       <a class="btn btn--primary btn--lg" href="tel:+33778939845" data-track="tel_urgence"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>07 78 93 98 45</a>
@@ -552,26 +581,36 @@
   </div>
 </section>
 
-<section class="section section--soft" id="menuiserie">
+<section class="section section--soft" id="vitrerie">
   <div class="wrap">
     <header class="section__head section__head--split">
-      <div><p class="eyebrow eyebrow--dark">Menuiserie</p><h2>Menuisier à Aubervilliers : portes, fenêtres et vitrages</h2></div>
-      <p>Une serrure ne protège que si la porte tient. Nous remplaçons et réparons portes, cadres et fenêtres en bois, pour un travail complet, de la menuiserie à la serrure.</p>
+      <div><p class="eyebrow eyebrow--dark">Vitrerie</p><h2>Vitrier à Aubervilliers&nbsp;: vitres, vitrines et baies vitrées</h2></div>
+      <p>Vitre cassée chez vous ou vitrine brisée dans votre commerce&nbsp;? Nous mettons en sécurité tout de suite, puis nous remplaçons le vitrage sur mesure.</p>
     </header>
-    <div class="pcards pcards--3"><article class="pcard"><div class="pcard__img"><img src="/assets/img/changement-porte-entree-appartement.webp" alt="Porte d&#039;appartement remplacée et ajustée" width="750" height="1000" loading="lazy"></div><div class="pcard__b"><h3>Portes d&#039;entrée et portes intérieures</h3><p>Porte abîmée, trop faible ou forcée : dépose, pose de la nouvelle porte ou du bloc-porte complet, ajustement et serrure.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/porte-cave-bois-verrous.webp" alt="Porte de cave en bois équipée de deux verrous" width="750" height="1000" loading="lazy"></div><div class="pcard__b"><h3>Portes de cave et de service</h3><p>Porte en bois pleine, renforcée et ajustée aux vieux murs, avec verrous et poignée de tirage.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/changement-vitrage-fenetre-bois.webp" alt="Remplacement de vitrage sur fenêtre en bois" width="750" height="1000" loading="lazy"></div><div class="pcard__b"><h3>Fenêtres</h3><p>Pose de fenêtres bois, PVC ou alu, remplacement du vitrage, réglage des fenêtres qui ferment mal.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/porte-vitree-vitrage-neuf.webp" alt="Porte intérieure vitrée avec son vitrage neuf" width="750" height="1000" loading="lazy"></div><div class="pcard__b"><h3>Portes vitrées</h3><p>Changement du vitrage d&#039;une porte intérieure ou d&#039;une porte d&#039;immeuble, verre clair, dépoli ou feuilleté.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/cloison-vitree-verriere-bureau.webp" alt="Cloison vitrée type verrière dans un bureau" width="750" height="1000" loading="lazy"></div><div class="pcard__b"><h3>Cloisons vitrées et verrières</h3><p>Séparer un bureau ou une pièce sans perdre la lumière : montage de la structure et pose des vitrages.</p></div></article><article class="pcard pcard--text"><div class="pcard__b"><span class="tag">Réparation</span><h3>Réparation, réglage et rabotage</h3><p>Chambranle arraché après effraction, gâche fendue, porte qui frotte ou force sur la serrure : nous remettons la porte et son cadre en état, et changeons charnières et poignées.</p><a class="pcard__link" href="#devis">Demander un devis offert →</a></div></article></div>
+    <div class="pcards pcards--3"><article class="pcard"><div class="pcard__img"><img src="/assets/img/vitrine-cassee-commerce-ile-de-france.webp" alt="Vitrage de vitrine impacté avant remplacement" width="750" height="1000" data-ph="vitrine-cassee-commerce-ile-de-france" loading="lazy"><span class="tag">Urgence 24h/24</span></div><div class="pcard__b"><h3 data-t="vitrine-cassee-commerce-ile-de-france">Vitrines de commerce</h3><p data-x="vitrine-cassee-commerce-ile-de-france">Vitrine cassée ou étoilée : mise en sécurité immédiate, prise de mesures puis pose d&#039;un vitrage feuilleté.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/baie-vitree-fissuree.webp" alt="Baie vitrée fissurée avant remplacement" width="1000" height="753" data-ph="baie-vitree-fissuree" loading="lazy"></div><div class="pcard__b"><h3 data-t="baie-vitree-fissuree">Vitre cassée ou fissurée</h3><p data-x="baie-vitree-fissuree">Fenêtre, porte-fenêtre ou carreau de porte : dépose du verre abîmé et pose d&#039;un vitrage neuf aux bonnes dimensions.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/baie-vitree-vitrage-neuf.webp" alt="Baie vitrée après remplacement du vitrage" width="750" height="1000" data-ph="baie-vitree-vitrage-neuf" loading="lazy"></div><div class="pcard__b"><h3 data-t="baie-vitree-vitrage-neuf">Baies vitrées et double vitrage</h3><p data-x="baie-vitree-vitrage-neuf">Remplacement du vitrage seul quand le cadre est bon : simple, double ou feuilleté, pour retrouver confort et isolation.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/porte-vitree-vitrage-neuf.webp" alt="Porte intérieure vitrée avec son vitrage neuf" width="750" height="1000" data-ph="porte-vitree-vitrage-neuf" loading="lazy"></div><div class="pcard__b"><h3 data-t="porte-vitree-vitrage-neuf">Portes vitrées</h3><p data-x="porte-vitree-vitrage-neuf">Changement du vitrage d&#039;une porte intérieure ou d&#039;une porte d&#039;immeuble, verre clair, dépoli ou feuilleté.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/cloison-vitree-verriere-bureau.webp" alt="Cloison vitrée type verrière dans un bureau" width="750" height="1000" data-ph="cloison-vitree-verriere-bureau" loading="lazy"></div><div class="pcard__b"><h3 data-t="cloison-vitree-verriere-bureau">Cloisons vitrées et verrières</h3><p data-x="cloison-vitree-verriere-bureau">Séparer un bureau ou une pièce sans perdre la lumière : montage de la structure et pose des vitrages.</p></div></article><article class="pcard pcard--text"><div class="pcard__b"><span class="tag">Sur mesure</span><h3>Miroirs, verre sur mesure et films</h3><p>Vitres et miroirs coupés à vos dimensions, films posés sur vos vitrages existants. Envoyez-nous les mesures ou une photo, nous vous répondons avec un prix.</p><a class="pcard__link" href="#devis">Demander un devis offert →</a></div></article></div>
   </div>
 </section>
 
-<section class="section" id="installation">
+<section class="section" id="menuiserie">
+  <div class="wrap">
+    <header class="section__head section__head--split">
+      <div><p class="eyebrow eyebrow--dark">Menuiserie</p><h2>Menuisier à Aubervilliers&nbsp;: portes et fenêtres</h2></div>
+      <p>Une serrure ne protège que si la porte tient. Nous remplaçons et réparons portes, cadres et fenêtres, pour un travail complet, de la menuiserie à la serrure.</p>
+    </header>
+    <div class="pcards"><article class="pcard"><div class="pcard__img"><img src="/assets/img/changement-porte-entree-appartement.webp" alt="Porte d&#039;appartement remplacée et ajustée" width="750" height="1000" data-ph="changement-porte-entree-appartement" loading="lazy"></div><div class="pcard__b"><h3 data-t="changement-porte-entree-appartement">Portes d&#039;entrée et portes intérieures</h3><p data-x="changement-porte-entree-appartement">Porte abîmée, trop faible ou forcée : dépose, pose de la nouvelle porte ou du bloc-porte complet, ajustement et serrure.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/porte-cave-bois-verrous.webp" alt="Porte de cave en bois équipée de deux verrous" width="750" height="1000" data-ph="porte-cave-bois-verrous" loading="lazy"></div><div class="pcard__b"><h3 data-t="porte-cave-bois-verrous">Portes de cave et de service</h3><p data-x="porte-cave-bois-verrous">Porte en bois pleine, renforcée et ajustée aux vieux murs, avec verrous et poignée de tirage.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/changement-vitrage-fenetre-bois.webp" alt="Remplacement de vitrage sur fenêtre en bois" width="750" height="1000" data-ph="changement-vitrage-fenetre-bois" loading="lazy"></div><div class="pcard__b"><h3 data-t="changement-vitrage-fenetre-bois">Fenêtres</h3><p data-x="changement-vitrage-fenetre-bois">Pose de fenêtres bois, PVC ou alu, réparation et réglage des fenêtres qui ferment mal.</p></div></article><article class="pcard pcard--text"><div class="pcard__b"><span class="tag">Réparation</span><h3>Réparation, réglage et rabotage</h3><p>Chambranle arraché après effraction, gâche fendue, porte qui frotte ou force sur la serrure : nous remettons la porte et son cadre en état.</p><a class="pcard__link" href="#devis">Demander un devis offert →</a></div></article></div>
+  </div>
+</section>
+
+<section class="section section--soft" id="installation">
   <div class="wrap">
     <header class="section__head section__head--split">
       <div><p class="eyebrow eyebrow--dark">Installation sur rendez-vous</p><h2>Installation et sécurisation, sans urgence</h2></div>
       <p>Vous voulez mieux protéger votre logement, votre commerce ou votre immeuble&nbsp;? Nous venons à la date qui vous arrange, après un devis offert.</p>
     </header>
-    <div class="pcards pcards--3"><article class="pcard"><div class="pcard__img"><img src="/assets/img/pose-verrou-haute-securite.webp" alt="Pose d&#039;un verrou en applique sur porte d&#039;entrée" width="750" height="1000" loading="lazy"></div><div class="pcard__b"><h3>Verrou haute sécurité</h3><p>Verrou en applique ou à cylindre, cornière anti-pince : une protection supplémentaire, sans changer la porte.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/cylindre-europeen-neuf-porte.webp" alt="Cylindre européen neuf posé sur une porte" width="750" height="1000" loading="lazy"></div><div class="pcard__b"><h3>Cylindre haute sécurité et A2P</h3><p>Cylindres anti-crochetage et anti-casse, clés protégées par carte de propriété, plusieurs serrures sur la même clé.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/installation-ferme-porte-groom-neuf.webp" alt="Ferme-porte neuf installé sur porte de hall" width="750" height="1000" loading="lazy"></div><div class="pcard__b"><h3>Ferme-porte (groom)</h3><p>Pour les halls d&#039;immeuble, commerces et bureaux : pose, remplacement et réglage pour une fermeture douce.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/ecran-visualisation-entree.webp" alt="Écran de visualisation posé à l&#039;entrée d&#039;un logement" width="423" height="387" loading="lazy"></div><div class="pcard__b"><h3>Caméra, alarme, digicode</h3><p>Voir qui est à la porte, filtrer les accès, être alerté : installation, réglage et programmation de vos appareils.</p></div></article><article class="pcard pcard--text"><div class="pcard__b"><span class="tag">Sécurité</span><h3>Serrure 3 points et multipoints</h3><p>Serrure en applique, à encastrer ou carénée, jusqu&#039;aux modèles certifiés A2P, pour renforcer nettement votre porte d&#039;entrée. Blindage de porte possible.</p><a class="pcard__link" href="#devis">Demander un devis offert →</a></div></article><article class="pcard pcard--text"><div class="pcard__b"><span class="tag">Professionnels</span><h3>Syndics, bailleurs et commerces</h3><p>Parties communes et locaux pro : serrures de hall, de local vélos ou poubelles, boîtes aux lettres, ferme-portes. Devis et facture au nom de la copropriété ou de la société.</p><a class="pcard__link" href="#devis">Demander un devis offert →</a></div></article></div>
+    <div class="pcards pcards--3"><article class="pcard"><div class="pcard__img"><img src="/assets/img/pose-verrou-haute-securite.webp" alt="Pose d&#039;un verrou en applique sur porte d&#039;entrée" width="750" height="1000" data-ph="pose-verrou-haute-securite" loading="lazy"></div><div class="pcard__b"><h3 data-t="pose-verrou-haute-securite">Verrou haute sécurité</h3><p data-x="pose-verrou-haute-securite">Verrou en applique ou à cylindre, cornière anti-pince : une protection supplémentaire, sans changer la porte.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/cylindre-haute-securite-porte.webp" alt="Cylindre et rosace de sécurité posés sur une porte d&#039;entrée" width="1000" height="786" data-ph="cylindre-haute-securite-porte" loading="lazy"></div><div class="pcard__b"><h3 data-t="cylindre-haute-securite-porte">Cylindre haute sécurité et A2P</h3><p data-x="cylindre-haute-securite-porte">Cylindres anti-crochetage et anti-casse, clés protégées par carte de propriété, plusieurs serrures sur la même clé.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/installation-ferme-porte-groom-neuf.webp" alt="Ferme-porte neuf installé sur porte de hall" width="750" height="1000" data-ph="installation-ferme-porte-groom-neuf" loading="lazy"></div><div class="pcard__b"><h3 data-t="installation-ferme-porte-groom-neuf">Ferme-porte (groom)</h3><p data-x="installation-ferme-porte-groom-neuf">Pour les halls d&#039;immeuble, commerces et bureaux : pose, remplacement et réglage pour une fermeture douce.</p></div></article><article class="pcard"><div class="pcard__img"><img src="/assets/img/ecran-visualisation-entree.webp" alt="Écran de visualisation posé à l&#039;entrée d&#039;un logement" width="423" height="387" data-ph="ecran-visualisation-entree" loading="lazy"></div><div class="pcard__b"><h3 data-t="ecran-visualisation-entree">Caméra, alarme, digicode</h3><p data-x="ecran-visualisation-entree">Voir qui est à la porte, filtrer les accès, être alerté : installation, réglage et programmation de vos appareils.</p></div></article><article class="pcard pcard--text"><div class="pcard__b"><span class="tag">Sécurité</span><h3>Serrure 3 points et multipoints</h3><p>Serrure en applique, à encastrer ou carénée, jusqu&#039;aux modèles certifiés A2P, pour renforcer nettement votre porte d&#039;entrée. Blindage de porte possible.</p><a class="pcard__link" href="#devis">Demander un devis offert →</a></div></article><article class="pcard pcard--text"><div class="pcard__b"><span class="tag">Professionnels</span><h3>Syndics, bailleurs et commerces</h3><p>Parties communes et locaux pro : serrures de hall, de local vélos ou poubelles, boîtes aux lettres, ferme-portes. Devis et facture au nom de la copropriété ou de la société.</p><a class="pcard__link" href="#devis">Demander un devis offert →</a></div></article></div>
     <div class="marques" id="marques">
       <div><h3>Les marques que nous utilisons</h3><p>Serrures, cylindres et verrous de grandes marques, posés ou dépannés.</p></div>
-      <ul><li>Fichet</li><li>Picard</li><li>Héraclès</li><li>Mottura</li><li>JPM</li><li>Bricard</li><li>Dierre</li><li>Vachette</li><li>Keso</li><li>Kaba</li><li>Muel</li><li>VAK</li></ul>
+      <ul><li><img src="/assets/img/marques/fichet.webp" alt="Fichet" width="150" height="50" loading="lazy"></li><li><img src="/assets/img/marques/picard.svg" alt="Picard" width="150" height="50" loading="lazy"></li><li><img src="/assets/img/marques/heracles.webp" alt="Héraclès" width="150" height="50" loading="lazy"></li><li><img src="/assets/img/marques/mottura.svg" alt="Mottura" width="150" height="50" loading="lazy"></li><li><img src="/assets/img/marques/jpm.webp" alt="JPM" width="150" height="50" loading="lazy"></li><li><img src="/assets/img/marques/bricard.webp" alt="Bricard" width="150" height="50" loading="lazy"></li><li><img src="/assets/img/marques/dierre.webp" alt="Dierre" width="150" height="50" loading="lazy"></li><li><img src="/assets/img/marques/vachette.webp" alt="Vachette" width="150" height="50" loading="lazy"></li><li><img src="/assets/img/marques/keso.webp" alt="Keso" width="150" height="50" loading="lazy"></li><li><img src="/assets/img/marques/kaba.svg" alt="Kaba" width="150" height="50" loading="lazy"></li><li><img src="/assets/img/marques/muel.webp" alt="Muel" width="150" height="50" loading="lazy"></li><li><img src="/assets/img/marques/vak.webp" alt="VAK" width="150" height="50" loading="lazy"></li></ul>
     </div>
   </div>
 </section>
@@ -583,7 +622,7 @@
       <h2>Nos derniers chantiers en Île-de-France</h2>
       <p>Photos et vidéos prises sur nos interventions réelles.</p>
     </header>
-    <div class="bas"><figure class="ba"><div class="ba__in"><div><img src="/assets/img/vitrine-commerce-avant.webp" alt="Vitrine de librairie brisée avant intervention" width="750" height="1000" loading="lazy"><span class="ba__t">Avant</span></div><div><img src="/assets/img/vitrine-commerce-apres.webp" alt="Vitrine de librairie fermée par des panneaux" width="750" height="1000" loading="lazy"><span class="ba__t ba__t--on">Après</span></div></div><figcaption><b>Vitrine de librairie brisée</b>Mise en sécurité avec des panneaux sur mesure</figcaption></figure><figure class="ba"><div class="ba__in"><div><img src="/assets/img/porte-cave-avant.webp" alt="Ancienne porte de cave cassée" width="750" height="1000" loading="lazy"><span class="ba__t">Avant</span></div><div><img src="/assets/img/porte-cave-apres.webp" alt="Porte de cave neuve en bois, fabriquée sur mesure" width="750" height="1000" loading="lazy"><span class="ba__t ba__t--on">Après</span></div></div><figcaption><b>Porte de cave cassée</b>Porte neuve en bois fabriquée sur place, aux dimensions de la voûte</figcaption></figure><figure class="ba"><div class="ba__in"><div><img src="/assets/img/verrou-porte-avant.webp" alt="Porte sans serrure avant la pose du verrou" width="750" height="1000" loading="lazy"><span class="ba__t">Avant</span></div><div><img src="/assets/img/verrou-porte-apres.webp" alt="Verrou à cylindre neuf posé sur la porte" width="750" height="1000" loading="lazy"><span class="ba__t ba__t--on">Après</span></div></div><figcaption><b>Porte sans serrure</b>Pose d&#039;un verrou à cylindre</figcaption></figure><figure class="ba"><div class="ba__in"><div><img src="/assets/img/antivol-moto-avant.webp" alt="Antivol de moto bloqué sur la roue" width="750" height="1000" loading="lazy"><span class="ba__t">Avant</span></div><div><img src="/assets/img/antivol-moto-apres.webp" alt="Antivol de moto coupé et retiré" width="750" height="1000" loading="lazy"><span class="ba__t ba__t--on">Après</span></div></div><figcaption><b>Antivol de moto bloqué</b>Découpe de l&#039;antivol et moto libérée</figcaption></figure></div>
+    <div class="bas"><figure class="ba"><div class="ba__in"><div><img src="/assets/img/vitrine-commerce-avant.webp" alt="Vitrine de librairie brisée avant intervention" width="750" height="1000" data-ph="vitrine-commerce-avant" loading="lazy"><span class="ba__t">Avant</span></div><div><img src="/assets/img/vitrine-commerce-apres.webp" alt="Vitrine de librairie fermée par des panneaux" width="750" height="1000" data-ph="vitrine-commerce-apres" loading="lazy"><span class="ba__t ba__t--on">Après</span></div></div><figcaption><b data-t="vitrine-commerce-apres">Vitrine de librairie brisée</b><span data-x="vitrine-commerce-apres">Mise en sécurité avec des panneaux sur mesure</span></figcaption></figure><figure class="ba"><div class="ba__in"><div><img src="/assets/img/porte-cave-avant.webp" alt="Ancienne porte de cave cassée" width="750" height="1000" data-ph="porte-cave-avant" loading="lazy"><span class="ba__t">Avant</span></div><div><img src="/assets/img/porte-cave-apres.webp" alt="Porte de cave neuve en bois, fabriquée sur mesure" width="750" height="1000" data-ph="porte-cave-apres" loading="lazy"><span class="ba__t ba__t--on">Après</span></div></div><figcaption><b data-t="porte-cave-apres">Porte de cave cassée</b><span data-x="porte-cave-apres">Porte neuve en bois fabriquée sur place, aux dimensions de la voûte</span></figcaption></figure><figure class="ba"><div class="ba__in"><div><img src="/assets/img/verrou-porte-avant.webp" alt="Porte sans serrure avant la pose du verrou" width="750" height="1000" data-ph="verrou-porte-avant" loading="lazy"><span class="ba__t">Avant</span></div><div><img src="/assets/img/verrou-porte-apres.webp" alt="Verrou à cylindre neuf posé sur la porte" width="750" height="1000" data-ph="verrou-porte-apres" loading="lazy"><span class="ba__t ba__t--on">Après</span></div></div><figcaption><b data-t="verrou-porte-apres">Porte sans serrure</b><span data-x="verrou-porte-apres">Pose d&#039;un verrou à cylindre</span></figcaption></figure><figure class="ba"><div class="ba__in"><div><img src="/assets/img/antivol-moto-avant.webp" alt="Antivol de moto bloqué sur la roue" width="750" height="1000" data-ph="antivol-moto-avant" loading="lazy"><span class="ba__t">Avant</span></div><div><img src="/assets/img/antivol-moto-apres.webp" alt="Antivol de moto coupé et retiré" width="750" height="1000" data-ph="antivol-moto-apres" loading="lazy"><span class="ba__t ba__t--on">Après</span></div></div><figcaption><b data-t="antivol-moto-apres">Antivol de moto bloqué</b><span data-x="antivol-moto-apres">Découpe de l&#039;antivol et moto libérée</span></figcaption></figure></div>
     <h3 class="videos__title">En vidéo</h3>
     <div class="videos"><figure class="vid"><video controls muted playsinline preload="none" poster="/assets/video/remplacement-serrure-porte.webp" width="540" height="960" aria-label="Remplacement complet d&#039;une serrure de porte d&#039;appartement."><source src="/assets/video/remplacement-serrure-porte.mp4" type="video/mp4"></video><figcaption>Remplacement de serrure</figcaption></figure><figure class="vid"><video controls muted playsinline preload="none" poster="/assets/video/remplacement-cylindre.webp" width="540" height="960" aria-label="Dépose et remplacement d&#039;un cylindre européen sur porte palière."><source src="/assets/video/remplacement-cylindre.mp4" type="video/mp4"></video><figcaption>Remplacement de cylindre</figcaption></figure><figure class="vid"><video controls muted playsinline preload="none" poster="/assets/video/pose-serrure-porte-entree.webp" width="540" height="960" aria-label="Installation d&#039;une serrure et d&#039;une poignée sur porte d&#039;entrée."><source src="/assets/video/pose-serrure-porte-entree.mp4" type="video/mp4"></video><figcaption>Pose de serrure et poignée</figcaption></figure><figure class="vid"><video controls muted playsinline preload="none" poster="/assets/video/remplacement-vitrage-baie-vitree.webp" width="540" height="960" aria-label="Remplacement du vitrage fissuré d&#039;une baie vitrée."><source src="/assets/video/remplacement-vitrage-baie-vitree.mp4" type="video/mp4"></video><figcaption>Remplacement de vitrage</figcaption></figure><figure class="vid"><video controls muted playsinline preload="none" poster="/assets/video/ouverture-boite-aux-lettres.webp" width="540" height="960" aria-label="Ouverture d&#039;une boîte aux lettres et changement de sa serrure."><source src="/assets/video/ouverture-boite-aux-lettres.mp4" type="video/mp4"></video><figcaption>Boîte aux lettres</figcaption></figure><figure class="vid"><video controls muted playsinline preload="none" poster="/assets/video/ouverture-cave-cylindre.webp" width="540" height="960" aria-label="Ouverture d&#039;une porte de cave et extraction du cylindre bloqué."><source src="/assets/video/ouverture-cave-cylindre.mp4" type="video/mp4"></video><figcaption>Ouverture de cave</figcaption></figure></div>
   </div>
@@ -657,12 +696,12 @@
     </div>
     <div>
       <h4>Infos</h4>
-      <p><a href="/tarifs/">Tarifs</a><br><a href="/mentions-legales/">Mentions légales</a><br><a href="/confidentialite/">Confidentialité</a><br><a href="#" data-cookies>Gérer les cookies</a><br><a href="/admin/" rel="nofollow">Espace artisan</a></p>
+      <p><a href="/">Accueil</a><br><a href="/#vitrerie">Vitrerie</a><br><a href="/#menuiserie">Menuiserie</a><br><a href="/tarifs/">Tarifs</a><br><a href="/mentions-legales/">Mentions légales</a><br><a href="/confidentialite/">Confidentialité</a><br><a href="#" data-cookies>Gérer les cookies</a><br><a href="/admin/" rel="nofollow">Espace artisan</a></p>
     </div>
   </div>
   <p class="footer__legal wrap">© 2026 DTM Multiservices · Serrurier, vitrier et menuisier · Aubervilliers et Île-de-France</p>
 </footer>
 <a class="mobile-call" href="tel:+33778939845" data-track="tel_mobile_bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>Appeler un serrurier · 24h/24</a>
-<script src="/assets/js/main.js?v=10"></script>
+<script src="/assets/js/main.js?v=11"></script>
 </body>
 </html>

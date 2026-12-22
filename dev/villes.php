@@ -37,7 +37,7 @@ return [
         ["Intervenez-vous sur les portes de pavillon ?", "Oui : serrures en applique, verrous, serrures 3 points, et réglage d'une porte qui frotte et force sur la serrure."],
         ["Combien coûte un changement de cylindre ?", "Le prix dépend du modèle (standard, haute sécurité, certifié A2P) et de sa longueur. Nous vous l'annonçons au téléphone avant de venir."],
     ],
-    'photos' => ['pose-verrou-haute-securite', 'porte-vitree-vitrage-neuf', 'extraction-cylindre-bloque'],
+    'photos' => ['pose-verrou-haute-securite', 'porte-vitree-vitrage-neuf', 'serrure-cassee-porte'],
     'voisines' => ['paris-19', 'bobigny', 'la-courneuve', 'saint-denis'],
 ],
 
@@ -54,7 +54,7 @@ return [
         ["Je suis locataire : qui paie le changement de serrure ?", "En général, l'entretien courant et le remplacement après une perte de clés sont à la charge du locataire, tandis qu'une serrure usée par le temps relève du propriétaire. En cas de doute, vérifiez votre bail."],
         ["Intervenez-vous la nuit à La Courneuve ?", "Oui, 24h/24. Le tarif de nuit vous est annoncé avant le déplacement."],
     ],
-    'photos' => ['ouverture-porte-hall-immeuble', 'installation-ferme-porte-groom-neuf', 'porte-cave-bois-verrous'],
+    'photos' => ['serrure-porte-usee', 'installation-ferme-porte-groom-neuf', 'porte-cave-bois-verrous'],
     'voisines' => ['saint-denis', 'drancy', 'le-bourget', 'bobigny'],
 ],
 
@@ -71,7 +71,7 @@ return [
         ["Ma porte blindée ne ferme plus bien, que faire ?", "Souvent, la porte s'est affaissée et force sur les pênes. Un réglage suffit parfois ; sinon, nous remplaçons le cylindre ou le mécanisme."],
         ["Venez-vous aussi dans le nord de Paris ?", "Oui, dans le 17e, le 18e et le 19e arrondissement."],
     ],
-    'photos' => ['rideau-metallique-commerce-debloque', 'changement-cylindre-porte-entree', 'changement-vitrage-fenetre-bois'],
+    'photos' => ['rideau-metallique-commerce-debloque', 'changement-cylindre-cles-neuves', 'changement-vitrage-fenetre-bois'],
     'voisines' => ['saint-denis', 'paris-18', 'paris-19', 'la-courneuve'],
 ],
 
@@ -88,7 +88,7 @@ return [
         ["Intervenez-vous dans les bureaux et les administrations ?", "Oui, pour les serrures, cylindres, ferme-portes et vitrages des locaux professionnels, avec facture au nom de la structure."],
         ["Proposez-vous des serrures certifiées A2P ?", "Oui, sur demande. Nous vous expliquons les niveaux (1, 2 ou 3 étoiles) et ce que demande votre assureur."],
     ],
-    'photos' => ['verrou-porte-apres', 'ouverture-boite-aux-lettres', 'cylindre-europeen-neuf-porte'],
+    'photos' => ['verrou-porte-apres', 'ouverture-boite-aux-lettres-serrurier', 'cylindre-europeen-neuf-porte'],
     'voisines' => ['drancy', 'pantin', 'la-courneuve', 'le-bourget'],
 ],
 
@@ -139,7 +139,7 @@ return [
         ["Travaillez-vous pour les syndics de copropriété ?", "Oui : portes de hall, ferme-portes, boîtes aux lettres et locaux communs."],
         ["Comment sécuriser une vieille porte en bois ?", "Une serrure 3 points, ou un verrou en applique avec un cylindre haute sécurité, renforce nettement une porte ancienne sans la changer."],
     ],
-    'photos' => ['ouverture-porte-appartement-serrure', 'rideau-metallique-commerce-debloque', 'cloison-vitree-verriere-bureau'],
+    'photos' => ['ouverture-porte-claquee-serrurier', 'rideau-metallique-commerce-debloque', 'cloison-vitree-verriere-bureau'],
     'voisines' => ['paris-19', 'saint-ouen', 'saint-denis', 'pantin'],
 ],
 
@@ -190,7 +190,7 @@ return [
         ["Ma porte de pavillon ne ferme plus à clé, que faire ?", "Souvent, la porte a bougé et la serrure force. Nous réglons la porte et la gâche, ou remplaçons la serrure si elle est usée."],
         ["Changez-vous les serrures de portail ?", "Oui, les serrures et cylindres de portail et de portillon."],
     ],
-    'photos' => ['changement-vitrage-fenetre-bois', 'serrure-ancienne-usee', 'ouverture-boite-aux-lettres'],
+    'photos' => ['changement-vitrage-fenetre-bois', 'serrure-porte-usee', 'ouverture-boite-aux-lettres-serrurier'],
     'voisines' => ['montreuil', 'bobigny', 'drancy', 'pantin'],
 ],
 
@@ -207,7 +207,7 @@ return [
         ["Pouvez-vous faire refaire des clés sur carte de propriété ?", "Oui, avec la carte et une pièce d'identité. Nous commandons les clés ou un nouveau cylindre auprès du fabricant."],
         ["Intervenez-vous sur les portes haussmanniennes ?", "Oui : ouverture, serrure 3 points, réglage de la porte et remplacement de quincaillerie, en respectant les boiseries."],
     ],
-    'photos' => ['ouverture-porte-appartement-serrure', 'ecran-visualisation-entree', 'changement-porte-entree-appartement'],
+    'photos' => ['ouverture-porte-claquee-serrurier', 'ecran-visualisation-entree', 'changement-porte-entree-appartement'],
     'voisines' => ['paris-18', 'saint-ouen', 'hauts-de-seine', 'paris-10'],
 ],
 
@@ -224,7 +224,7 @@ return [
         ["En combien de temps arrivez-vous dans le 10e ?", "Comptez en général 20 à 40 minutes depuis Aubervilliers selon la circulation. Nous vous donnons le délai au téléphone."],
         ["Remplacez-vous les vitrines de restaurant et de boutique ?", "Oui, avec un vitrage feuilleté adapté aux vitrines de commerce."],
     ],
-    'photos' => ['vitrine-cassee-commerce-ile-de-france', 'changement-cylindre-porte-entree', 'ouverture-porte-hall-immeuble'],
+    'photos' => ['vitrine-cassee-commerce-ile-de-france', 'changement-cylindre-cles-neuves', 'ouverture-porte-claquee-serrurier'],
     'voisines' => ['paris-18', 'paris-19', 'paris-17', 'pantin'],
 ],
 
@@ -241,7 +241,7 @@ return [
         ["Le déplacement coûte-t-il plus cher dans le 92 ?", "Le prix complet, déplacement compris, vous est annoncé avant que nous partions. Pas de surprise à l'arrivée."],
         ["Faites-vous des installations sur rendez-vous ?", "Oui : serrures 3 points, verrous, cylindres haute sécurité, portes et fenêtres, à la date qui vous convient."],
     ],
-    'photos' => ['baie-vitree-vitrage-neuf', 'extraction-cylindre-bloque', 'porte-cave-apres'],
+    'photos' => ['baie-vitree-vitrage-neuf', 'serrure-cassee-porte', 'porte-cave-apres'],
     'voisines' => ['saint-ouen', 'paris-17', 'saint-denis', 'val-d-oise'],
 ],
 
@@ -258,7 +258,7 @@ return [
         ["Changez-vous les serrures de pavillon et de portail ?", "Oui : serrures de porte d'entrée, de garage, de portail et de portillon."],
         ["Fournissez-vous une facture pour l'assurance ?", "Oui, une facture détaillée est remise après chaque intervention."],
     ],
-    'photos' => ['cylindre-neuf-cles-porte-bois', 'vitrine-commerce-apres', 'serrure-ancienne-usee'],
+    'photos' => ['cylindre-neuf-cles-porte-bois', 'vitrine-commerce-apres', 'serrure-porte-usee'],
     'voisines' => ['saint-denis', 'le-bourget', 'hauts-de-seine', 'la-courneuve'],
 ],
 

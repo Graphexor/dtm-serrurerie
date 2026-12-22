@@ -9,3 +9,6 @@ site/app/data/
 .claude/
 img dtm/
 info.txt
+
+# Photos ajoutées par l’artisan depuis son espace
+site/assets/img/perso/

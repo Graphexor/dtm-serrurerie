@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=10">
+<link rel="stylesheet" href="/assets/css/style.css?v=11">
 <!-- Google Analytics : chargé seulement après accord du visiteur (voir assets/js/main.js) -->
 <script type="application/ld+json">{
     "@context": "https://schema.org",
@@ -90,7 +90,7 @@
     ]
 }</script>
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#contenu">Aller au contenu</a>
 <div class="topbar">
   <div class="wrap topbar__in">
@@ -101,10 +101,11 @@
 <header class="header">
   <div class="wrap header__in">
     <a href="/" class="brand" aria-label="DTM Multiservices – accueil"><img src="/assets/img/logo-dtm-blanc.png" alt="Logo DTM Multiservices, serrurier à Aubervilliers" width="150" height="71"></a>
-    <nav class="nav" aria-label="Navigation principale">
-      <a href="/#depannage">Dépannage</a><a href="/#menuiserie">Menuiserie</a><a href="/#installation">Installation</a><a href="/#realisations">Réalisations</a><a href="/tarifs/">Tarifs</a><a href="/#zones">Zones</a><a href="/#faq">FAQ</a><a href="#devis">Devis</a>
+    <nav class="nav" id="menu" aria-label="Navigation principale">
+      <a href="/">Accueil</a><a href="/#depannage">Dépannage</a><a href="/#vitrerie">Vitrerie</a><a href="/#menuiserie">Menuiserie</a><a href="/#installation">Installation</a><a href="/#realisations">Réalisations</a><a href="/tarifs/">Tarifs</a><a href="/#zones">Zones</a><a href="/#faq">FAQ</a><a href="#devis">Devis</a>
     </nav>
     <a class="btn btn--call" href="tel:+33778939845" data-track="tel_header"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>07 78 93 98 45</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><i></i><span>Menu</span></button>
   </div>
 </header>
 <main id="contenu">
@@ -117,7 +118,7 @@
     <p class="hero__lead">Du Bas-Montreuil aux Murs à pêches, nous venons d&#039;Aubervilliers pour ouvrir, réparer ou sécuriser votre porte, de jour comme de nuit. Prix annoncé avant le déplacement, devis offert.</p>
     <div class="hero__ctas">
       <a class="btn btn--primary btn--lg" href="tel:+33778939845" data-track="tel_hero_montreuil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>Appeler le 07 78 93 98 45</a>
-      <a class="btn btn--ghost btn--lg" href="#devis">Demander mon devis offert</a>
+      <a class="btn btn--ghost btn--lg" href="#devis">Demander mon devis</a>
     </div>
   </div>
 </section>
@@ -148,7 +149,7 @@
 <section class="section">
   <div class="wrap">
     <header class="section__head"><p class="eyebrow eyebrow--dark">Réalisations</p><h2>Exemples de chantiers</h2><p>Photos de nos interventions réelles en Île-de-France.</p></header>
-    <div class="gallery gallery--3"><figure class="g"><img src="/assets/img/cloison-vitree-verriere-bureau.webp" alt="Cloison vitrée type verrière dans un bureau" width="750" height="1000" loading="lazy"><figcaption>Cloison vitrée type verrière dans un bureau</figcaption></figure><figure class="g"><img src="/assets/img/verrou-porte-apres.webp" alt="Verrou à cylindre neuf posé sur la porte" width="750" height="1000" loading="lazy"><figcaption>Verrou à cylindre neuf posé sur la porte</figcaption></figure><figure class="g"><img src="/assets/img/porte-cave-bois-verrous.webp" alt="Porte de cave en bois équipée de deux verrous" width="750" height="1000" loading="lazy"><figcaption>Porte de cave en bois équipée de deux verrous</figcaption></figure></div>
+    <div class="gallery gallery--3"><figure class="g"><img src="/assets/img/cloison-vitree-verriere-bureau.webp" alt="Cloison vitrée type verrière dans un bureau" width="750" height="1000" data-ph="cloison-vitree-verriere-bureau" loading="lazy"><figcaption data-c="cloison-vitree-verriere-bureau">Cloison vitrée type verrière dans un bureau</figcaption></figure><figure class="g"><img src="/assets/img/verrou-porte-apres.webp" alt="Verrou à cylindre neuf posé sur la porte" width="750" height="1000" data-ph="verrou-porte-apres" loading="lazy"><figcaption data-c="verrou-porte-apres">Verrou à cylindre neuf posé sur la porte</figcaption></figure><figure class="g"><img src="/assets/img/porte-cave-bois-verrous.webp" alt="Porte de cave en bois équipée de deux verrous" width="750" height="1000" data-ph="porte-cave-bois-verrous" loading="lazy"><figcaption data-c="porte-cave-bois-verrous">Porte de cave en bois équipée de deux verrous</figcaption></figure></div>
   </div>
 </section>
 
@@ -215,12 +216,12 @@
     </div>
     <div>
       <h4>Infos</h4>
-      <p><a href="/tarifs/">Tarifs</a><br><a href="/mentions-legales/">Mentions légales</a><br><a href="/confidentialite/">Confidentialité</a><br><a href="#" data-cookies>Gérer les cookies</a><br><a href="/admin/" rel="nofollow">Espace artisan</a></p>
+      <p><a href="/">Accueil</a><br><a href="/#vitrerie">Vitrerie</a><br><a href="/#menuiserie">Menuiserie</a><br><a href="/tarifs/">Tarifs</a><br><a href="/mentions-legales/">Mentions légales</a><br><a href="/confidentialite/">Confidentialité</a><br><a href="#" data-cookies>Gérer les cookies</a><br><a href="/admin/" rel="nofollow">Espace artisan</a></p>
     </div>
   </div>
   <p class="footer__legal wrap">© 2026 DTM Multiservices · Serrurier, vitrier et menuisier · Aubervilliers et Île-de-France</p>
 </footer>
 <a class="mobile-call" href="tel:+33778939845" data-track="tel_mobile_bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>Appeler un serrurier · 24h/24</a>
-<script src="/assets/js/main.js?v=10"></script>
+<script src="/assets/js/main.js?v=11"></script>
 </body>
 </html>

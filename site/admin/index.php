@@ -18,7 +18,7 @@ $csrf = csrf_token();
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/admin.css?v=6">
+<link rel="stylesheet" href="../assets/css/admin.css?v=7">
 </head>
 <body>
 
@@ -31,6 +31,9 @@ $csrf = csrf_token();
       </button>
       <button class="side__link" data-view="devis">
         <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 13h6M9 16h4"/></svg>Devis <span class="pill" id="badge-new" data-n="0"></span>
+      </button>
+      <button class="side__link" data-view="photos">
+        <svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/><circle cx="16" cy="9" r="1.5"/></svg>Photos du site
       </button>
       <?php if (is_super_admin()): ?>
       <button class="side__link" data-view="admins">
@@ -116,6 +119,31 @@ $csrf = csrf_token();
         <div class="inbox__detail" id="inbox-detail"></div>
       </div>
     </section>
+    <!-- PHOTOS DU SITE -->
+    <section class="view" id="view-photos" hidden>
+      <header class="top">
+        <div><h1>Photos du site</h1><p class="muted">Changez une photo, son titre ou son texte : le site est mis à jour tout de suite.</p></div>
+      </header>
+      <div id="photos-list"></div>
+      <dialog class="pedit" id="pedit">
+        <form id="pedit-form">
+          <h2 id="pedit-nom"></h2>
+          <div class="pedit__img"><img id="pedit-img" alt=""></div>
+          <label class="btn btn--line pedit__file">Choisir une nouvelle photo<input type="file" name="photo" accept="image/*"></label>
+          <p class="muted small">Prenez une photo nette et bien éclairée. Évitez les visages, les noms et les plaques.</p>
+          <div id="pedit-txt">
+            <label>Titre<input name="titre" maxlength="90"></label>
+            <label>Texte<textarea name="texte" rows="3" maxlength="260"></textarea></label>
+          </div>
+          <p class="reply__err" id="pedit-err" hidden></p>
+          <div class="d__actions">
+            <button class="btn btn--primary" type="submit">Enregistrer</button>
+            <button class="btn btn--line" type="button" data-pedit-close>Annuler</button>
+            <button class="btn btn--line btn--danger" type="button" id="pedit-reset">Remettre l'original</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
     <?php if (is_super_admin()): ?>
     <!-- ADMINISTRATEURS (super-administrateur uniquement) -->
     <section class="view" id="view-admins" hidden>
@@ -142,6 +170,6 @@ $csrf = csrf_token();
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="../assets/js/admin.js?v=6"></script>
+<script src="../assets/js/admin.js?v=7"></script>
 </body>
 </html>

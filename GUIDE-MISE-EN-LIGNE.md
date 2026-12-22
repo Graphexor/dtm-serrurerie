@@ -22,7 +22,7 @@ site/
 
 ## 1. Ce qu'il faut chez l'hébergeur
 
-- PHP **8.1 ou plus**, avec les extensions `pdo_sqlite` (ou `pdo_mysql`), `openssl` et `curl`. C'est le cas chez o2switch, OVH, Hostinger, IONOS…
+- PHP **8.1 ou plus**, avec les extensions `pdo_sqlite` (ou `pdo_mysql`), `openssl`, `curl` et, de préférence, `gd` (allège les photos ajoutées par l'artisan). C'est le cas chez o2switch, OVH, Hostinger, IONOS…
 - Serveur **Apache** (pour le `.htaccess`). Sur Nginx, il faut reproduire les règles à la main.
 - Un certificat **HTTPS**, gratuit avec Let's Encrypt (activable dans le panneau de l'hébergeur).
 
@@ -37,7 +37,7 @@ Le site est réglé sur `www.dtmultiservices.fr`. Si le domaine change un jour :
 
 1. Envoyez **le contenu** du dossier `site/` dans le dossier web de l'hébergeur (`public_html/` ou `www/`), par FTP (FileZilla) ou avec le gestionnaire de fichiers.
 2. **N'envoyez pas** `app/config.php` ni `app/data/` de ce PC : ce sont des fichiers de test.
-3. Vérifiez que le dossier `app/data/` est **accessible en écriture** par PHP (droits 750 ou 755).
+3. Vérifiez que le dossier `app/data/` est **accessible en écriture** par PHP (droits 750 ou 755). Pour que l'artisan puisse changer ses photos (§ 5 bis), PHP doit aussi pouvoir écrire dans `assets/img/` et dans les fichiers `index.html` : c'est le cas par défaut sur un hébergement mutualisé.
 
 ## 4. Configuration (`app/config.php`)
 
@@ -60,6 +60,13 @@ Dans l'espace artisan, le menu **Administrateurs** n'apparaît que pour le super
 - Le super-administrateur ne peut pas être retiré. Pour le changer, modifiez `super_admin_email` dans `app/config.php`.
 
 **Sécurité.** Les mots de passe sont stockés chiffrés. Après 5 essais ratés, les connexions sont bloquées 15 minutes. Les sessions expirent après 8 h. Les liens de mot de passe ne sont utilisables qu'une fois. La page de mot de passe ne dit jamais si une adresse est administrateur ou non. Les actions sont protégées contre les requêtes forgées (jeton CSRF).
+
+## 5 bis. Photos du site (modifiables par l'artisan)
+
+Dans l'espace artisan, le menu **Photos du site** montre toutes les photos, classées par rubrique. En cliquant sur une photo, on peut la remplacer, changer le titre et le texte de sa carte, ou remettre l'original. Le site est mis à jour tout de suite, y compris les pages ville qui utilisent la même photo.
+
+- Les photos sont réduites sur le téléphone avant l'envoi. Elles sont rangées dans `assets/img/perso/`, et les changements dans `app/data/photos.json`.
+- **Quand vous renvoyez le site par FTP**, ne supprimez pas ces deux éléments. Les pages renvoyées reprennent les photos d'origine : ouvrez une fois **Photos du site** pour remettre celles de l'artisan en place.
 
 ## 6. Google Analytics 4 (suivi des visites)
 
