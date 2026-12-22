@@ -16,7 +16,7 @@ const SITE  = 'https://www.dtmultiservices.fr';
 const TEL   = '07 78 93 98 45';
 const TEL_I = '+33778939845';
 const MAIL  = 'depannetoutmultiservices@gmail.com';
-const VER   = '11';                              // version des fichiers CSS/JS (cache)
+const VER   = '12';                              // version des fichiers CSS/JS (cache)
 
 $OUT      = __DIR__ . '/../site';
 $VILLES   = require __DIR__ . '/villes.php';
@@ -325,8 +325,8 @@ $VIDEOS = [
 ];
 $FAQ_HOME = [
     ["Combien de temps pour qu'un serrurier arrive à Montreuil ?", "Depuis Aubervilliers, comptez en général 30 à 45 minutes pour Montreuil, selon l'heure et la circulation. Le délai exact vous est donné au téléphone avant le départ. À Aubervilliers, où nous sommes basés, nous sommes souvent sur place en 5 à 10 minutes."],
-    ["Le devis est-il payant ?", "Non, le devis est offert. Le prix vous est annoncé au téléphone avant le déplacement, puis confirmé par écrit sur place avant de commencer."],
-    ["Combien coûte une ouverture de porte ?", "Cela dépend de la porte (claquée ou fermée à clé, blindée ou non) et de l'heure. À partir de 69 € pour une porte claquée et 99 € pour une serrure standard, plus 29 € de déplacement. Le prix vous est annoncé au téléphone avant que nous partions. Tous nos prix sont sur la page Tarifs."],
+    ["Le devis est-il payant ?", "Non, rassurez-vous : le déplacement, le diagnostic et l'établissement du devis vous sont offerts."],
+    ["Combien coûte une ouverture de porte ?", "Cela dépend de la porte (claquée ou fermée à clé, blindée ou non) et de l'heure. À partir de 69 € pour une porte claquée et 99 € pour une serrure standard. Des frais de déplacement peuvent vous être facturés. Le prix vous est annoncé au téléphone avant que nous partions. Tous nos prix sont sur la page Tarifs."],
     ["Pouvez-vous ouvrir une porte claquée sans l'abîmer ?", "Oui, dans la grande majorité des cas. Une porte simplement claquée, non fermée à clé, s'ouvre sans casse avec des outils d'ouverture fine."],
     ["Ma clé est cassée dans la serrure, que faire ?", "Ne forcez pas avec une autre clé. Nous extrayons le morceau de clé ; si le cylindre est abîmé, nous le remplaçons sur place."],
     ["Que faire après un cambriolage ou une tentative d'effraction ?", "Portez plainte, puis appelez-nous : nous mettons votre porte ou votre vitrine en sécurité tout de suite, puis nous remplaçons la serrure, le cylindre ou le vitrage. Vous recevez une facture détaillée pour votre assurance."],
@@ -461,7 +461,7 @@ $homeBody = '
     </header>
     <div class="pcards pcards--3">' . implode('', array_map('pcard', $INSTALL)) . '</div>
     <div class="marques" id="marques">
-      <div><h3>Les marques que nous utilisons</h3><p>Serrures, cylindres et verrous de grandes marques, posés ou dépannés.</p></div>
+      <div><h3>Les marques que nous utilisons</h3><p>Serrures, cylindres et verrous de grandes marques, posés ou dépannés.</p><img class="a2p" src="/assets/img/marques/a2p.webp" alt="Logo A2P : j\'installe des produits certifiés" width="497" height="313" loading="lazy"></div>
       <ul>' . $marques . '</ul>
     </div>
   </div>
