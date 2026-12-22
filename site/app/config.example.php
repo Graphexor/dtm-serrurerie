@@ -6,7 +6,7 @@
  */
 return [
     // Adresse publique du site, sans "/" final
-    'site_url' => 'https://www.dtm-serrurerie.fr',
+    'site_url' => 'https://www.dtmultiservices.fr',
 
     // --- Accès à l'espace artisan ---
     // Super-administrateur : le SEUL qui peut ajouter ou retirer des administrateurs.
@@ -25,7 +25,7 @@ return [
     'mail_mode' => 'send',
     // Destinataire des nouvelles demandes de devis
     'notify_email' => 'depannetoutmultiservices@gmail.com',
-    'from_email'   => 'contact@dtm-serrurerie.fr',   // adresse d'envoi (idéalement sur le domaine du site)
+    'from_email'   => 'contact@dtmultiservices.fr',   // adresse d'envoi (idéalement sur le domaine du site)
     'from_name'    => 'DTM Multiservices',
     // SMTP : laisser 'smtp_host' vide pour utiliser la fonction mail() de l'hébergeur.
     // Gmail : smtp.gmail.com, port 465, utilisateur = adresse Gmail, mot de passe = "mot de passe d'application".
@@ -37,7 +37,7 @@ return [
     // --- Google Analytics 4 et Search Console ---
     // Identifiant de la propriété GA4 (nombre, ex. 412345678) — PAS le "G-XXXX"
     'ga4_property_id' => '',
-    // URL de la propriété Search Console, ex. 'https://www.dtm-serrurerie.fr/' ou 'sc-domain:dtm-serrurerie.fr'
+    // URL de la propriété Search Console, ex. 'https://www.dtmultiservices.fr/' ou 'sc-domain:dtmultiservices.fr'
     'gsc_site_url' => '',
     // Chemin du fichier JSON du compte de service Google (à placer dans app/data/)
     'google_service_account' => __DIR__ . '/data/google-service-account.json',

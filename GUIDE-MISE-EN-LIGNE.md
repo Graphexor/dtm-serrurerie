@@ -28,7 +28,7 @@ site/
 
 ## 2. Nom de domaine
 
-L'adresse `www.dtm-serrurerie.fr` est provisoire. Une fois le vrai domaine acheté :
+Le site est réglé sur `www.dtmultiservices.fr`. Si le domaine change un jour :
 
 1. Dans `dev/build-pages.php`, changez la constante `SITE`, puis régénérez les pages (§ 8). Cela met à jour l'accueil, les pages ville, les pages légales et `sitemap.xml`.
 2. Remplacez aussi l'adresse dans `site/robots.txt` et `app/config.php` (`site_url`).

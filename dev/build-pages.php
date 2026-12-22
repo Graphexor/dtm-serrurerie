@@ -12,7 +12,7 @@
  */
 declare(strict_types=1);
 
-const SITE  = 'https://www.dtm-serrurerie.fr';   // à remplacer par le vrai domaine
+const SITE  = 'https://www.dtmultiservices.fr';
 const TEL   = '07 78 93 98 45';
 const TEL_I = '+33778939845';
 const MAIL  = 'depannetoutmultiservices@gmail.com';

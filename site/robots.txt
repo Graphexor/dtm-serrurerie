@@ -4,4 +4,4 @@ Disallow: /admin/
 Disallow: /api/
 Disallow: /app/
 
-Sitemap: https://www.dtm-serrurerie.fr/sitemap.xml
+Sitemap: https://www.dtmultiservices.fr/sitemap.xml
