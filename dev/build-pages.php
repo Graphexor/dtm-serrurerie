@@ -32,7 +32,7 @@ $PHOTOS = [
     'porte-appartement-neuve-posee'     => 'Porte d\'appartement neuve posée dans son cadre',
     'serrurier-ouvre-porte-claquee'    => 'Serrurier en train d\'ouvrir une porte claquée',
     'cle-coincee-dans-serrure'         => 'Clé coincée dans la serrure d\'une porte',
-    'changement-cylindre-neuf-avec-cle' => 'Cylindre neuf avec sa clé, tenu en main pendant la pose',
+    'changement-cylindre-en-main' => 'Cylindre de serrure tenu en main lors d\'un remplacement',
     'porte-serrure-poignee'            => 'Porte avec serrure et poignée sur plaque',
     'cylindre-a2p-vachette-radial'     => 'Cylindre A2P Vachette Radial',
     'cylindre-neuf-cles-porte-bois'          => 'Cylindre neuf avec ses clés sur une porte en bois',
@@ -287,7 +287,7 @@ $sitemap = [];
 $DEPANNAGE = [
     ['serrurier-ouvre-porte-claquee', 'Ouverture de porte claquée ou fermée', 'Clés oubliées à l\'intérieur, perdues ou volées : ouverture fine sans casse dans la grande majorité des cas, de jour comme de nuit.', 'Urgence 24h/24'],
     ['cle-coincee-dans-serrure', 'Clé cassée, serrure bloquée', 'Extraction du morceau de clé, déblocage de la serrure, remplacement du cylindre sur place s\'il est abîmé.'],
-    ['changement-cylindre-neuf-avec-cle', 'Changement de cylindre', 'Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.'],
+    ['changement-cylindre-en-main', 'Changement de cylindre', 'Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.'],
     ['mise-en-securite-vitrines-panneaux-bois', 'Protection de vitrine avant une manifestation', 'Commerces, agences, banques : pose de panneaux de bois sur mesure devant vos vitrines, pour éviter la casse.', 'Manifestation'],
     ['porte-serrure-poignee', 'Serrure usée ou qui force', 'Clé qui tourne mal, gâche décalée, serrure en fin de vie : réglage ou remplacement pour refermer sans forcer.'],
     ['rideau-metallique-commerce-debloque', 'Rideau métallique ou volet bloqué', 'Commerce qui ne peut plus ouvrir, volet roulant coincé : déblocage, réparation et motorisation.'],

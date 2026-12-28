@@ -33,11 +33,11 @@ return array (
     'titre' => 'Clé cassée, serrure bloquée',
     'texte' => 'Extraction du morceau de clé, déblocage de la serrure, remplacement du cylindre sur place s\'il est abîmé.',
   ),
-  'changement-cylindre-neuf-avec-cle' => 
+  'changement-cylindre-en-main' => 
   array (
     'rubrique' => 'Dépannage',
     'nom' => 'Changement de cylindre',
-    'alt' => 'Cylindre neuf avec sa clé, tenu en main pendant la pose',
+    'alt' => 'Cylindre de serrure tenu en main lors d\'un remplacement',
     'titre' => 'Changement de cylindre',
     'texte' => 'Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.',
   ),
