@@ -29,10 +29,12 @@ $WARN     = [];
 $PHOTOS = [
     'ouverture-porte-fermee-cle-avant'  => 'Porte fermée à clé avant l\'ouverture',
     'ouverture-porte-fermee-cle-apres'  => 'La même porte ouverte par le serrurier',
-    'serrure-usee-plaque-laiton'        => 'Serrure usée et plaque de protection abîmée',
-    'cle-bloquee-serrure-porte'         => 'Clé dans la serrure d\'une porte d\'entrée en bois',
-    'changement-cylindre-en-cours-de-pose' => 'Cylindre neuf en cours de pose dans une porte',
     'porte-appartement-neuve-posee'     => 'Porte d\'appartement neuve posée dans son cadre',
+    'serrurier-ouvre-porte-claquee'    => 'Serrurier en train d\'ouvrir une porte claquée',
+    'cle-coincee-dans-serrure'         => 'Clé coincée dans la serrure d\'une porte',
+    'changement-cylindre-neuf-avec-cle' => 'Cylindre neuf avec sa clé, tenu en main pendant la pose',
+    'porte-serrure-poignee'            => 'Porte avec serrure et poignée sur plaque',
+    'cylindre-a2p-vachette-radial'     => 'Cylindre A2P Vachette Radial',
     'cylindre-neuf-cles-porte-bois'          => 'Cylindre neuf avec ses clés sur une porte en bois',
     'ouverture-porte-claquee-serrurier' => 'Serrurier en train d\'ouvrir une porte d\'appartement',
     'serrure-cassee-porte' => 'Serrure cassée, cylindre arraché, sur une porte rouge',
@@ -50,7 +52,7 @@ $PHOTOS = [
     'pose-verrou-haute-securite'             => 'Pose d\'un verrou en applique sur porte d\'entrée',
     'cylindre-europeen-neuf-porte'           => 'Cylindre européen neuf posé sur une porte',
     'installation-ferme-porte-groom-neuf'    => 'Ferme-porte neuf installé sur porte de hall',
-    'ecran-visualisation-entree'             => 'Écran de visualisation posé à l\'entrée d\'un logement',
+    'ecran-visualisation-entree'             => 'Judas numérique posé à l\'entrée d\'un logement',
     'vitrine-cassee-commerce-ile-de-france'  => 'Vitrage de vitrine impacté avant remplacement',
     'vitrine-commerce-avant'                 => 'Vitrine de librairie brisée avant intervention',
     'vitrine-commerce-apres'                 => 'Vitrine de librairie fermée par des panneaux',
@@ -283,11 +285,11 @@ $sitemap = [];
    ===================================================================== */
 // RÈGLE : une photo n'apparaît qu'UNE fois sur l'accueil (le script s'arrête en cas de doublon).
 $DEPANNAGE = [
-    ['ouverture-porte-claquee-serrurier', 'Ouverture de porte claquée ou fermée', 'Clés oubliées à l\'intérieur, perdues ou volées : ouverture fine sans casse dans la grande majorité des cas, de jour comme de nuit.', 'Urgence 24h/24'],
-    ['cle-bloquee-serrure-porte', 'Clé cassée, serrure bloquée', 'Extraction du morceau de clé, déblocage de la serrure, remplacement du cylindre sur place s\'il est abîmé.'],
-    ['changement-cylindre-en-cours-de-pose', 'Changement de cylindre', 'Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.'],
+    ['serrurier-ouvre-porte-claquee', 'Ouverture de porte claquée ou fermée', 'Clés oubliées à l\'intérieur, perdues ou volées : ouverture fine sans casse dans la grande majorité des cas, de jour comme de nuit.', 'Urgence 24h/24'],
+    ['cle-coincee-dans-serrure', 'Clé cassée, serrure bloquée', 'Extraction du morceau de clé, déblocage de la serrure, remplacement du cylindre sur place s\'il est abîmé.'],
+    ['changement-cylindre-neuf-avec-cle', 'Changement de cylindre', 'Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.'],
     ['mise-en-securite-vitrines-panneaux-bois', 'Protection de vitrine avant une manifestation', 'Commerces, agences, banques : pose de panneaux de bois sur mesure devant vos vitrines, pour éviter la casse.', 'Manifestation'],
-    ['serrure-usee-plaque-laiton', 'Serrure usée ou qui force', 'Clé qui tourne mal, gâche décalée, serrure en fin de vie : réglage ou remplacement pour refermer sans forcer.'],
+    ['porte-serrure-poignee', 'Serrure usée ou qui force', 'Clé qui tourne mal, gâche décalée, serrure en fin de vie : réglage ou remplacement pour refermer sans forcer.'],
     ['rideau-metallique-commerce-debloque', 'Rideau métallique ou volet bloqué', 'Commerce qui ne peut plus ouvrir, volet roulant coincé : déblocage, réparation et motorisation.'],
     ['ouverture-boite-aux-lettres-serrurier', 'Boîte aux lettres, cave et box', 'Ouverture et changement de serrure de boîte aux lettres, ouverture de cave, de box ou de local technique.'],
     [null, 'Mise en sécurité après effraction', 'Porte forcée ou vitrine brisée : nous fermons tout de suite avec des panneaux solides, puis nous réparons. Facture détaillée pour votre assurance.', 'Cambriolage'],
@@ -308,7 +310,7 @@ $MENUISERIE = [
 ];
 $INSTALL = [
     ['pose-verrou-haute-securite', 'Verrou haute sécurité', 'Verrou en applique ou à cylindre, cornière anti-pince : une protection supplémentaire, sans changer la porte.'],
-    ['cylindre-neuf-cles-porte-bois', 'Cylindre haute sécurité et A2P', 'Cylindres anti-crochetage et anti-casse, clés protégées par carte de propriété, plusieurs serrures sur la même clé.'],
+    ['cylindre-a2p-vachette-radial', 'Cylindre haute sécurité et A2P', 'Cylindres anti-crochetage et anti-casse, clés protégées par carte de propriété, plusieurs serrures sur la même clé.'],
     ['installation-ferme-porte-groom-neuf', 'Ferme-porte (groom)', 'Pour les halls d\'immeuble, commerces et bureaux : pose, remplacement et réglage pour une fermeture douce.'],
     ['ecran-visualisation-entree', 'Caméra, alarme, digicode', 'Voir qui est à la porte, filtrer les accès, être alerté : installation, réglage et programmation de vos appareils.'],
     [null, 'Serrure 3 points et multipoints', 'Serrure en applique, à encastrer ou carénée, jusqu\'aux modèles certifiés A2P, pour renforcer nettement votre porte d\'entrée. Blindage de porte possible.', 'Sécurité'],
@@ -322,9 +324,11 @@ $GALERIE = [
     ['antivol-moto-avant', 'antivol-moto-apres', 'Antivol de moto bloqué', 'Découpe de l\'antivol et moto libérée'],
 ];
 $VIDEOS = [
+    ['ouverture-porte-claquee', 'Ouverture de porte claquée', 'Porte claquée, puis la même porte ouverte.'],
     ['remplacement-serrure-porte', 'Remplacement de serrure', 'Remplacement complet d\'une serrure de porte d\'appartement.'],
     ['protection-vitrine-panneaux', 'Protection de vitrines', 'Pose de panneaux de bois pour protéger les vitrines d\'un commerce.'],
-    ['pose-ecran-visualisation', 'Pose d\'un écran de porte', 'Pose et essai d\'un écran de visualisation à l\'entrée d\'un logement.'],
+    ['pose-ecran-visualisation', 'Judas numérique', 'Pose et essai d\'un judas numérique à l\'entrée d\'un logement.'],
+    ['cle-coincee-serrure', 'Clé coincée dans la serrure', 'Clé coincée dans la serrure d\'une porte : déblocage sur place.'],
     ['remplacement-vitrage-baie-vitree', 'Remplacement de vitrage', 'Remplacement du vitrage fissuré d\'une baie vitrée.'],
     ['ouverture-boite-aux-lettres', 'Boîte aux lettres', 'Ouverture d\'une boîte aux lettres et changement de sa serrure.'],
     ['ouverture-cave-cylindre', 'Ouverture de cave', 'Ouverture d\'une porte de cave et extraction du cylindre bloqué.'],
@@ -482,7 +486,7 @@ $homeBody = '
     </header>
     <div class="bas">' . $galerie . '</div>
     <h3 class="videos__title">En vidéo</h3>
-    <div class="videos">' . $videos . '</div>
+    <div class="videos" style="grid-template-columns:repeat(auto-fill,minmax(max(130px,22%),1fr))">' . $videos . '</div>
   </div>
 </section>
 

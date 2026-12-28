@@ -17,27 +17,27 @@ return array (
     'titre' => NULL,
     'texte' => NULL,
   ),
-  'ouverture-porte-claquee-serrurier' => 
+  'serrurier-ouvre-porte-claquee' => 
   array (
     'rubrique' => 'Dépannage',
     'nom' => 'Ouverture de porte claquée ou fermée',
-    'alt' => 'Serrurier en train d\'ouvrir une porte d\'appartement',
+    'alt' => 'Serrurier en train d\'ouvrir une porte claquée',
     'titre' => 'Ouverture de porte claquée ou fermée',
     'texte' => 'Clés oubliées à l\'intérieur, perdues ou volées : ouverture fine sans casse dans la grande majorité des cas, de jour comme de nuit.',
   ),
-  'cle-bloquee-serrure-porte' => 
+  'cle-coincee-dans-serrure' => 
   array (
     'rubrique' => 'Dépannage',
     'nom' => 'Clé cassée, serrure bloquée',
-    'alt' => 'Clé dans la serrure d\'une porte d\'entrée en bois',
+    'alt' => 'Clé coincée dans la serrure d\'une porte',
     'titre' => 'Clé cassée, serrure bloquée',
     'texte' => 'Extraction du morceau de clé, déblocage de la serrure, remplacement du cylindre sur place s\'il est abîmé.',
   ),
-  'changement-cylindre-en-cours-de-pose' => 
+  'changement-cylindre-neuf-avec-cle' => 
   array (
     'rubrique' => 'Dépannage',
     'nom' => 'Changement de cylindre',
-    'alt' => 'Cylindre neuf en cours de pose dans une porte',
+    'alt' => 'Cylindre neuf avec sa clé, tenu en main pendant la pose',
     'titre' => 'Changement de cylindre',
     'texte' => 'Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.',
   ),
@@ -49,11 +49,11 @@ return array (
     'titre' => 'Protection de vitrine avant une manifestation',
     'texte' => 'Commerces, agences, banques : pose de panneaux de bois sur mesure devant vos vitrines, pour éviter la casse.',
   ),
-  'serrure-usee-plaque-laiton' => 
+  'porte-serrure-poignee' => 
   array (
     'rubrique' => 'Dépannage',
     'nom' => 'Serrure usée ou qui force',
-    'alt' => 'Serrure usée et plaque de protection abîmée',
+    'alt' => 'Porte avec serrure et poignée sur plaque',
     'titre' => 'Serrure usée ou qui force',
     'texte' => 'Clé qui tourne mal, gâche décalée, serrure en fin de vie : réglage ou remplacement pour refermer sans forcer.',
   ),
@@ -145,11 +145,11 @@ return array (
     'titre' => 'Verrou haute sécurité',
     'texte' => 'Verrou en applique ou à cylindre, cornière anti-pince : une protection supplémentaire, sans changer la porte.',
   ),
-  'cylindre-neuf-cles-porte-bois' => 
+  'cylindre-a2p-vachette-radial' => 
   array (
     'rubrique' => 'Installation',
     'nom' => 'Cylindre haute sécurité et A2P',
-    'alt' => 'Cylindre neuf avec ses clés sur une porte en bois',
+    'alt' => 'Cylindre A2P Vachette Radial',
     'titre' => 'Cylindre haute sécurité et A2P',
     'texte' => 'Cylindres anti-crochetage et anti-casse, clés protégées par carte de propriété, plusieurs serrures sur la même clé.',
   ),
@@ -165,7 +165,7 @@ return array (
   array (
     'rubrique' => 'Installation',
     'nom' => 'Caméra, alarme, digicode',
-    'alt' => 'Écran de visualisation posé à l\'entrée d\'un logement',
+    'alt' => 'Judas numérique posé à l\'entrée d\'un logement',
     'titre' => 'Caméra, alarme, digicode',
     'texte' => 'Voir qui est à la porte, filtrer les accès, être alerté : installation, réglage et programmation de vos appareils.',
   ),
@@ -232,6 +232,22 @@ return array (
     'alt' => 'Antivol de moto coupé et retiré',
     'titre' => 'Antivol de moto bloqué',
     'texte' => 'Découpe de l\'antivol et moto libérée',
+  ),
+  'cylindre-neuf-cles-porte-bois' => 
+  array (
+    'rubrique' => 'Pages ville',
+    'nom' => 'Cylindre neuf avec ses clés sur une porte en bois',
+    'alt' => 'Cylindre neuf avec ses clés sur une porte en bois',
+    'titre' => NULL,
+    'texte' => NULL,
+  ),
+  'ouverture-porte-claquee-serrurier' => 
+  array (
+    'rubrique' => 'Pages ville',
+    'nom' => 'Serrurier en train d\'ouvrir une porte d\'appartement',
+    'alt' => 'Serrurier en train d\'ouvrir une porte d\'appartement',
+    'titre' => NULL,
+    'texte' => NULL,
   ),
   'serrure-cassee-porte' => 
   array (
