@@ -1,19 +1,19 @@
 <?php
 // Généré par dev/build-pages.php : photos que l'artisan peut remplacer. Ne pas modifier à la main.
 return array (
-  'cylindre-neuf-cles-porte-bois' => 
+  'ouverture-porte-fermee-cle-apres' => 
   array (
     'rubrique' => 'Haut de page',
-    'nom' => 'Grande photo d\'accueil',
-    'alt' => 'Cylindre neuf avec ses clés sur une porte en bois',
+    'nom' => 'Grande photo d\'accueil : APRÈS',
+    'alt' => 'La même porte ouverte par le serrurier',
     'titre' => NULL,
     'texte' => NULL,
   ),
-  'cylindre-europeen-neuf-porte' => 
+  'ouverture-porte-fermee-cle-avant' => 
   array (
     'rubrique' => 'Haut de page',
-    'nom' => 'Petite photo d\'accueil',
-    'alt' => 'Cylindre européen neuf posé sur une porte',
+    'nom' => 'Petite photo d\'accueil : AVANT',
+    'alt' => 'Porte fermée à clé avant l\'ouverture',
     'titre' => NULL,
     'texte' => NULL,
   ),
@@ -25,19 +25,19 @@ return array (
     'titre' => 'Ouverture de porte claquée ou fermée',
     'texte' => 'Clés oubliées à l\'intérieur, perdues ou volées : ouverture fine sans casse dans la grande majorité des cas, de jour comme de nuit.',
   ),
-  'serrure-cassee-porte' => 
+  'cle-bloquee-serrure-porte' => 
   array (
     'rubrique' => 'Dépannage',
     'nom' => 'Clé cassée, serrure bloquée',
-    'alt' => 'Serrure cassée, cylindre arraché, sur une porte rouge',
+    'alt' => 'Clé dans la serrure d\'une porte d\'entrée en bois',
     'titre' => 'Clé cassée, serrure bloquée',
     'texte' => 'Extraction du morceau de clé, déblocage de la serrure, remplacement du cylindre sur place s\'il est abîmé.',
   ),
-  'changement-cylindre-cles-neuves' => 
+  'changement-cylindre-en-cours-de-pose' => 
   array (
     'rubrique' => 'Dépannage',
     'nom' => 'Changement de cylindre',
-    'alt' => 'Essai des clés neuves après changement du cylindre',
+    'alt' => 'Cylindre neuf en cours de pose dans une porte',
     'titre' => 'Changement de cylindre',
     'texte' => 'Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.',
   ),
@@ -49,11 +49,11 @@ return array (
     'titre' => 'Protection de vitrine avant une manifestation',
     'texte' => 'Commerces, agences, banques : pose de panneaux de bois sur mesure devant vos vitrines, pour éviter la casse.',
   ),
-  'serrure-porte-usee' => 
+  'serrure-usee-plaque-laiton' => 
   array (
     'rubrique' => 'Dépannage',
     'nom' => 'Serrure usée ou qui force',
-    'alt' => 'Serrure usée sur une porte d\'entrée ancienne',
+    'alt' => 'Serrure usée et plaque de protection abîmée',
     'titre' => 'Serrure usée ou qui force',
     'texte' => 'Clé qui tourne mal, gâche décalée, serrure en fin de vie : réglage ou remplacement pour refermer sans forcer.',
   ),
@@ -113,11 +113,11 @@ return array (
     'titre' => 'Cloisons vitrées et verrières',
     'texte' => 'Séparer un bureau ou une pièce sans perdre la lumière : montage de la structure et pose des vitrages.',
   ),
-  'changement-porte-entree-appartement' => 
+  'porte-appartement-neuve-posee' => 
   array (
     'rubrique' => 'Menuiserie',
     'nom' => 'Portes d\'entrée et portes intérieures',
-    'alt' => 'Porte d\'appartement remplacée et ajustée',
+    'alt' => 'Porte d\'appartement neuve posée dans son cadre',
     'titre' => 'Portes d\'entrée et portes intérieures',
     'texte' => 'Porte abîmée, trop faible ou forcée : dépose, pose de la nouvelle porte ou du bloc-porte complet, ajustement et serrure.',
   ),
@@ -145,11 +145,11 @@ return array (
     'titre' => 'Verrou haute sécurité',
     'texte' => 'Verrou en applique ou à cylindre, cornière anti-pince : une protection supplémentaire, sans changer la porte.',
   ),
-  'cylindre-haute-securite-porte' => 
+  'cylindre-neuf-cles-porte-bois' => 
   array (
     'rubrique' => 'Installation',
     'nom' => 'Cylindre haute sécurité et A2P',
-    'alt' => 'Cylindre et rosace de sécurité posés sur une porte d\'entrée',
+    'alt' => 'Cylindre neuf avec ses clés sur une porte en bois',
     'titre' => 'Cylindre haute sécurité et A2P',
     'texte' => 'Cylindres anti-crochetage et anti-casse, clés protégées par carte de propriété, plusieurs serrures sur la même clé.',
   ),
@@ -215,7 +215,7 @@ return array (
     'nom' => 'Porte sans serrure : APRÈS',
     'alt' => 'Verrou à cylindre neuf posé sur la porte',
     'titre' => 'Porte sans serrure',
-    'texte' => 'Pose d\'un verrou à cylindre',
+    'texte' => 'Pose d\'un verrou',
   ),
   'antivol-moto-avant' => 
   array (
@@ -232,5 +232,37 @@ return array (
     'alt' => 'Antivol de moto coupé et retiré',
     'titre' => 'Antivol de moto bloqué',
     'texte' => 'Découpe de l\'antivol et moto libérée',
+  ),
+  'serrure-cassee-porte' => 
+  array (
+    'rubrique' => 'Pages ville',
+    'nom' => 'Serrure cassée, cylindre arraché, sur une porte rouge',
+    'alt' => 'Serrure cassée, cylindre arraché, sur une porte rouge',
+    'titre' => NULL,
+    'texte' => NULL,
+  ),
+  'changement-cylindre-cles-neuves' => 
+  array (
+    'rubrique' => 'Pages ville',
+    'nom' => 'Essai des clés neuves après changement du cylindre',
+    'alt' => 'Essai des clés neuves après changement du cylindre',
+    'titre' => NULL,
+    'texte' => NULL,
+  ),
+  'serrure-porte-usee' => 
+  array (
+    'rubrique' => 'Pages ville',
+    'nom' => 'Serrure usée sur une porte d\'entrée ancienne',
+    'alt' => 'Serrure usée sur une porte d\'entrée ancienne',
+    'titre' => NULL,
+    'texte' => NULL,
+  ),
+  'cylindre-europeen-neuf-porte' => 
+  array (
+    'rubrique' => 'Pages ville',
+    'nom' => 'Cylindre européen neuf posé sur une porte',
+    'alt' => 'Cylindre européen neuf posé sur une porte',
+    'titre' => NULL,
+    'texte' => NULL,
   ),
 );

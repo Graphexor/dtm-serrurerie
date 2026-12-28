@@ -105,7 +105,7 @@ return [
         ["Changez-vous les serrures de boîte aux lettres ?", "Oui, avec un modèle adapté à votre boîte. Nous pouvons aussi ouvrir la boîte si la clé est perdue."],
         ["Intervenez-vous le dimanche ?", "Oui, 7j/7. Le prix vous est annoncé avant de partir."],
     ],
-    'photos' => ['changement-porte-entree-appartement', 'pose-verrou-haute-securite', 'baie-vitree-vitrage-neuf'],
+    'photos' => ['porte-appartement-neuve-posee', 'pose-verrou-haute-securite', 'baie-vitree-vitrage-neuf'],
     'voisines' => ['le-bourget', 'bobigny', 'la-courneuve', 'saint-denis'],
 ],
 
@@ -207,7 +207,7 @@ return [
         ["Pouvez-vous faire refaire des clés sur carte de propriété ?", "Oui, avec la carte et une pièce d'identité. Nous commandons les clés ou un nouveau cylindre auprès du fabricant."],
         ["Intervenez-vous sur les portes haussmanniennes ?", "Oui : ouverture, serrure 3 points, réglage de la porte et remplacement de quincaillerie, en respectant les boiseries."],
     ],
-    'photos' => ['ouverture-porte-claquee-serrurier', 'ecran-visualisation-entree', 'changement-porte-entree-appartement'],
+    'photos' => ['ouverture-porte-claquee-serrurier', 'ecran-visualisation-entree', 'porte-appartement-neuve-posee'],
     'voisines' => ['paris-18', 'saint-ouen', 'hauts-de-seine', 'paris-10'],
 ],
 

@@ -27,6 +27,12 @@ $WARN     = [];
 
 /* Légende de chaque photo (le nom du fichier décrit déjà l'image, pour Google Images) */
 $PHOTOS = [
+    'ouverture-porte-fermee-cle-avant'  => 'Porte fermée à clé avant l\'ouverture',
+    'ouverture-porte-fermee-cle-apres'  => 'La même porte ouverte par le serrurier',
+    'serrure-usee-plaque-laiton'        => 'Serrure usée et plaque de protection abîmée',
+    'cle-bloquee-serrure-porte'         => 'Clé dans la serrure d\'une porte d\'entrée en bois',
+    'changement-cylindre-en-cours-de-pose' => 'Cylindre neuf en cours de pose dans une porte',
+    'porte-appartement-neuve-posee'     => 'Porte d\'appartement neuve posée dans son cadre',
     'cylindre-neuf-cles-porte-bois'          => 'Cylindre neuf avec ses clés sur une porte en bois',
     'ouverture-porte-claquee-serrurier' => 'Serrurier en train d\'ouvrir une porte d\'appartement',
     'serrure-cassee-porte' => 'Serrure cassée, cylindre arraché, sur une porte rouge',
@@ -37,13 +43,11 @@ $PHOTOS = [
     'serrure-porte-usee' => 'Serrure usée sur une porte d\'entrée ancienne',
     'rideau-metallique-commerce-debloque'    => 'Commerce rouvert après déblocage du rideau métallique',
     'ouverture-boite-aux-lettres-serrurier' => 'Changement de serrure d\'une boîte aux lettres',
-    'changement-porte-entree-appartement'    => 'Porte d\'appartement remplacée et ajustée',
     'porte-cave-bois-verrous'                => 'Porte de cave en bois équipée de deux verrous',
     'changement-vitrage-fenetre-bois'        => 'Remplacement de vitrage sur fenêtre en bois',
     'porte-vitree-vitrage-neuf'              => 'Porte intérieure vitrée avec son vitrage neuf',
     'cloison-vitree-verriere-bureau'         => 'Cloison vitrée type verrière dans un bureau',
     'pose-verrou-haute-securite'             => 'Pose d\'un verrou en applique sur porte d\'entrée',
-    'cylindre-haute-securite-porte'          => 'Cylindre et rosace de sécurité posés sur une porte d\'entrée',
     'cylindre-europeen-neuf-porte'           => 'Cylindre européen neuf posé sur une porte',
     'installation-ferme-porte-groom-neuf'    => 'Ferme-porte neuf installé sur porte de hall',
     'ecran-visualisation-entree'             => 'Écran de visualisation posé à l\'entrée d\'un logement',
@@ -59,7 +63,7 @@ $PHOTOS = [
 ];
 
 /* Marques posées et dépannées (liste fournie par l'artisan) */
-$MARQUES = ['Fichet' => 'fichet.webp', 'Picard' => 'picard.svg', 'Héraclès' => 'heracles.webp', 'Mottura' => 'mottura.svg', 'JPM' => 'jpm.webp', 'Bricard' => 'bricard.webp',
+$MARQUES = ['Fichet' => 'fichet-logo.webp', 'Picard' => 'picard.svg', 'Héraclès' => 'heracles.webp', 'Mottura' => 'mottura.svg', 'JPM' => 'jpm.webp', 'Bricard' => 'bricard.webp',
             'Dierre' => 'dierre.webp', 'Vachette' => 'vachette.webp', 'Keso' => 'keso.webp', 'Kaba' => 'kaba.svg', 'Muel' => 'muel.webp', 'VAK' => 'vak.webp'];
 
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
@@ -280,10 +284,10 @@ $sitemap = [];
 // RÈGLE : une photo n'apparaît qu'UNE fois sur l'accueil (le script s'arrête en cas de doublon).
 $DEPANNAGE = [
     ['ouverture-porte-claquee-serrurier', 'Ouverture de porte claquée ou fermée', 'Clés oubliées à l\'intérieur, perdues ou volées : ouverture fine sans casse dans la grande majorité des cas, de jour comme de nuit.', 'Urgence 24h/24'],
-    ['serrure-cassee-porte', 'Clé cassée, serrure bloquée', 'Extraction du morceau de clé, déblocage de la serrure, remplacement du cylindre sur place s\'il est abîmé.'],
-    ['changement-cylindre-cles-neuves', 'Changement de cylindre', 'Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.'],
+    ['cle-bloquee-serrure-porte', 'Clé cassée, serrure bloquée', 'Extraction du morceau de clé, déblocage de la serrure, remplacement du cylindre sur place s\'il est abîmé.'],
+    ['changement-cylindre-en-cours-de-pose', 'Changement de cylindre', 'Après une perte de clés, un vol ou un emménagement : cylindre européen standard, haute sécurité ou certifié A2P.'],
     ['mise-en-securite-vitrines-panneaux-bois', 'Protection de vitrine avant une manifestation', 'Commerces, agences, banques : pose de panneaux de bois sur mesure devant vos vitrines, pour éviter la casse.', 'Manifestation'],
-    ['serrure-porte-usee', 'Serrure usée ou qui force', 'Clé qui tourne mal, gâche décalée, serrure en fin de vie : réglage ou remplacement pour refermer sans forcer.'],
+    ['serrure-usee-plaque-laiton', 'Serrure usée ou qui force', 'Clé qui tourne mal, gâche décalée, serrure en fin de vie : réglage ou remplacement pour refermer sans forcer.'],
     ['rideau-metallique-commerce-debloque', 'Rideau métallique ou volet bloqué', 'Commerce qui ne peut plus ouvrir, volet roulant coincé : déblocage, réparation et motorisation.'],
     ['ouverture-boite-aux-lettres-serrurier', 'Boîte aux lettres, cave et box', 'Ouverture et changement de serrure de boîte aux lettres, ouverture de cave, de box ou de local technique.'],
     [null, 'Mise en sécurité après effraction', 'Porte forcée ou vitrine brisée : nous fermons tout de suite avec des panneaux solides, puis nous réparons. Facture détaillée pour votre assurance.', 'Cambriolage'],
@@ -297,14 +301,14 @@ $VITRERIE = [
     [null, 'Miroirs, verre sur mesure et films', 'Vitres et miroirs coupés à vos dimensions, films posés sur vos vitrages existants. Envoyez-nous les mesures ou une photo, nous vous répondons avec un prix.', 'Sur mesure'],
 ];
 $MENUISERIE = [
-    ['changement-porte-entree-appartement', 'Portes d\'entrée et portes intérieures', 'Porte abîmée, trop faible ou forcée : dépose, pose de la nouvelle porte ou du bloc-porte complet, ajustement et serrure.'],
+    ['porte-appartement-neuve-posee', 'Portes d\'entrée et portes intérieures', 'Porte abîmée, trop faible ou forcée : dépose, pose de la nouvelle porte ou du bloc-porte complet, ajustement et serrure.'],
     ['porte-cave-bois-verrous', 'Portes de cave et de service', 'Porte en bois pleine, renforcée et ajustée aux vieux murs, avec verrous et poignée de tirage.'],
     ['changement-vitrage-fenetre-bois', 'Fenêtres', 'Pose de fenêtres bois, PVC ou alu, réparation et réglage des fenêtres qui ferment mal.'],
     [null, 'Réparation, réglage et rabotage', 'Chambranle arraché après effraction, gâche fendue, porte qui frotte ou force sur la serrure : nous remettons la porte et son cadre en état.', 'Réparation'],
 ];
 $INSTALL = [
     ['pose-verrou-haute-securite', 'Verrou haute sécurité', 'Verrou en applique ou à cylindre, cornière anti-pince : une protection supplémentaire, sans changer la porte.'],
-    ['cylindre-haute-securite-porte', 'Cylindre haute sécurité et A2P', 'Cylindres anti-crochetage et anti-casse, clés protégées par carte de propriété, plusieurs serrures sur la même clé.'],
+    ['cylindre-neuf-cles-porte-bois', 'Cylindre haute sécurité et A2P', 'Cylindres anti-crochetage et anti-casse, clés protégées par carte de propriété, plusieurs serrures sur la même clé.'],
     ['installation-ferme-porte-groom-neuf', 'Ferme-porte (groom)', 'Pour les halls d\'immeuble, commerces et bureaux : pose, remplacement et réglage pour une fermeture douce.'],
     ['ecran-visualisation-entree', 'Caméra, alarme, digicode', 'Voir qui est à la porte, filtrer les accès, être alerté : installation, réglage et programmation de vos appareils.'],
     [null, 'Serrure 3 points et multipoints', 'Serrure en applique, à encastrer ou carénée, jusqu\'aux modèles certifiés A2P, pour renforcer nettement votre porte d\'entrée. Blindage de porte possible.', 'Sécurité'],
@@ -314,20 +318,20 @@ $INSTALL = [
 $GALERIE = [
     ['vitrine-commerce-avant', 'vitrine-commerce-apres', 'Vitrine de librairie brisée', 'Mise en sécurité avec des panneaux sur mesure'],
     ['porte-cave-avant', 'porte-cave-apres', 'Porte de cave cassée', 'Porte neuve en bois fabriquée sur place, aux dimensions de la voûte'],
-    ['verrou-porte-avant', 'verrou-porte-apres', 'Porte sans serrure', 'Pose d\'un verrou à cylindre'],
+    ['verrou-porte-avant', 'verrou-porte-apres', 'Porte sans serrure', 'Pose d\'un verrou'],
     ['antivol-moto-avant', 'antivol-moto-apres', 'Antivol de moto bloqué', 'Découpe de l\'antivol et moto libérée'],
 ];
 $VIDEOS = [
     ['remplacement-serrure-porte', 'Remplacement de serrure', 'Remplacement complet d\'une serrure de porte d\'appartement.'],
-    ['remplacement-cylindre', 'Remplacement de cylindre', 'Dépose et remplacement d\'un cylindre européen sur porte palière.'],
-    ['pose-serrure-porte-entree', 'Pose de serrure et poignée', 'Installation d\'une serrure et d\'une poignée sur porte d\'entrée.'],
+    ['protection-vitrine-panneaux', 'Protection de vitrines', 'Pose de panneaux de bois pour protéger les vitrines d\'un commerce.'],
+    ['pose-ecran-visualisation', 'Pose d\'un écran de porte', 'Pose et essai d\'un écran de visualisation à l\'entrée d\'un logement.'],
     ['remplacement-vitrage-baie-vitree', 'Remplacement de vitrage', 'Remplacement du vitrage fissuré d\'une baie vitrée.'],
     ['ouverture-boite-aux-lettres', 'Boîte aux lettres', 'Ouverture d\'une boîte aux lettres et changement de sa serrure.'],
     ['ouverture-cave-cylindre', 'Ouverture de cave', 'Ouverture d\'une porte de cave et extraction du cylindre bloqué.'],
 ];
 $FAQ_HOME = [
     ["Combien de temps pour qu'un serrurier arrive à Montreuil ?", "Depuis Aubervilliers, comptez en général 30 à 45 minutes pour Montreuil, selon l'heure et la circulation. Le délai exact vous est donné au téléphone avant le départ. À Aubervilliers, où nous sommes basés, nous sommes souvent sur place en 5 à 10 minutes."],
-    ["Le devis est-il payant ?", "Non, rassurez-vous : le déplacement, le diagnostic et l'établissement du devis vous sont offerts."],
+    ["Vous venez seulement pour me faire un devis, dois-je payer ?", "Non, rassurez-vous : le déplacement, le diagnostic et l'établissement du devis vous sont offerts."],
     ["Combien coûte une ouverture de porte ?", "Cela dépend de la porte (claquée ou fermée à clé, blindée ou non) et de l'heure. À partir de 69 € pour une porte claquée et 99 € pour une serrure standard. Des frais de déplacement peuvent vous être facturés. Le prix vous est annoncé au téléphone avant que nous partions. Tous nos prix sont sur la page Tarifs."],
     ["Pouvez-vous ouvrir une porte claquée sans l'abîmer ?", "Oui, dans la grande majorité des cas. Une porte simplement claquée, non fermée à clé, s'ouvre sans casse avec des outils d'ouverture fine."],
     ["Ma clé est cassée dans la serrure, que faire ?", "Ne forcez pas avec une autre clé. Nous extrayons le morceau de clé ; si le cylindre est abîmé, nous le remplaçons sur place."],
@@ -343,8 +347,8 @@ $FAQ_HOME = [
     ["Quels moyens de paiement acceptez-vous ?", "Carte bancaire, espèces et virement. Une facture détaillée vous est remise après chaque intervention."],
 ];
 
-slot('cylindre-neuf-cles-porte-bois', 'Haut de page', null, null, 'Grande photo d\'accueil');
-slot('cylindre-europeen-neuf-porte', 'Haut de page', null, null, 'Petite photo d\'accueil');
+slot('ouverture-porte-fermee-cle-apres', 'Haut de page', null, null, 'Grande photo d\'accueil : APRÈS');
+slot('ouverture-porte-fermee-cle-avant', 'Haut de page', null, null, 'Petite photo d\'accueil : AVANT');
 foreach (['Dépannage' => $DEPANNAGE, 'Vitrerie' => $VITRERIE, 'Menuiserie' => $MENUISERIE, 'Installation' => $INSTALL] as $rub => $cartes)
     foreach ($cartes as $c) if ($c[0] !== null) slot($c[0], $rub, $c[1], $c[2]);
 
@@ -381,16 +385,16 @@ $homeBody = '
       <ul class="hero__proof">
         <li><b>5 min</b><span>à Aubervilliers, notre base</span></li>
         <li><b>24h/24</b><span>nuits, week-ends, fériés</span></li>
-        <li><b>Offert</b><span>devis et prix annoncé avant</span></li>
+        <li><b>Devis</b><span>prix annoncé avant, déplacement offert pour diagnostic</span></li>
       </ul>
     </div>
     <div class="hero__visual" aria-hidden="true">
-      <figure class="ph ph--a">' . img('cylindre-neuf-cles-porte-bois', '', 'fetchpriority="high"') . '</figure>
-      <figure class="ph ph--b">' . img('cylindre-europeen-neuf-porte', '') . '</figure>
+      <figure class="ph ph--a">' . img('ouverture-porte-fermee-cle-apres', '', 'fetchpriority="high"') . '<span class="ba__t ba__t--on">Après</span></figure>
+      <figure class="ph ph--b">' . img('ouverture-porte-fermee-cle-avant', '') . '<span class="ba__t">Avant</span></figure>
       <div class="badge-float">
         <span class="badge-float__k">Intervention</span>
-        <span class="badge-float__v">Cylindre neuf posé</span>
-        <span class="badge-float__s">Avec ses clés</span>
+        <span class="badge-float__v">Ouverture de porte</span>
+        <span class="badge-float__s">Fermée à clé</span>
       </div>
     </div>
   </div>
