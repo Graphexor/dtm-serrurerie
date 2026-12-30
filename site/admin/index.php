@@ -78,9 +78,9 @@ $csrf = csrf_token();
         </div>
       </header>
 
-      <div class="demo-note" id="demo-note" hidden>
+      <div class="demo-note" id="stats-note" hidden>
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>
-        <span id="demo-text"><b>Données de démonstration</b> pour les visites et les appels : Google Analytics n'est pas encore relié. Le nombre de devis, lui, est réel.</span>
+        <span id="stats-text"></span>
       </div>
 
       <div class="kpis" id="kpis"></div>
@@ -202,6 +202,6 @@ $csrf = csrf_token();
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="../assets/js/admin.js?v=9"></script>
+<script src="../assets/js/admin.js?v=10"></script>
 </body>
 </html>

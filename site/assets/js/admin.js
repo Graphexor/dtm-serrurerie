@@ -36,22 +36,24 @@
   function loadStats() {
     return api('stats', null, '&range=' + range).then(function (s) {
       stats = s;
-      var note = $('#demo-note');
-      if (s.erreur) { $('#demo-text').textContent = s.erreur; note.hidden = false; }
-      else note.hidden = !s.demo;
+      var texte = s.erreur || (s.relie.ga ? '' : 'Les visites et les appels s\'afficheront ici dès que Google Analytics sera relié à cet espace.');
+      $('#stats-text').textContent = texte;
+      $('#stats-note').hidden = !texte;
       renderKpis(); renderChart(); renderSources(); renderQueries();
     }).catch(function (e) { toast(e.message); });
   }
 
   function renderKpis() {
-    var k = stats.kpis, v = k.visiteurs || { cur: 0, prev: 0 }, c = k.appels || { cur: 0, prev: 0 }, d = k.devis;
+    // Un chiffre que Google n'a pas donné s'affiche « — » : zéro voudrait dire « aucune visite »
+    var k = stats.kpis, ga = !!k.visiteurs, v = k.visiteurs || { cur: 0, prev: 0 }, c = k.appels || { cur: 0, prev: 0 }, d = k.devis;
+    var vide = '<span class="kpi__d muted">pas encore de données</span>';
     var conv = v.cur ? (c.cur + d.cur) / v.cur * 100 : 0;
     var pconv = v.prev ? (c.prev + d.prev) / v.prev * 100 : 0;
     $('#kpis').innerHTML = [
-      ['Visiteurs', fmt(v.cur), delta(v.cur, v.prev)],
-      ['Clics sur « Appeler »', fmt(c.cur), delta(c.cur, c.prev)],
+      ['Visiteurs', ga ? fmt(v.cur) : '—', ga ? delta(v.cur, v.prev) : vide],
+      ['Clics sur « Appeler »', ga ? fmt(c.cur) : '—', ga ? delta(c.cur, c.prev) : vide],
       ['Demandes de devis', fmt(d.cur), delta(d.cur, d.prev)],
-      ['Taux de contact', conv.toFixed(1).replace('.', ',') + ' %', delta(conv, pconv)]
+      ['Taux de contact', v.cur ? conv.toFixed(1).replace('.', ',') + ' %' : '—', v.cur ? delta(conv, pconv) : vide]
     ].map(function (x) { return '<div class="kpi"><div class="kpi__l">' + x[0] + '</div><div class="kpi__v">' + x[1] + '</div>' + x[2] + '</div>'; }).join('');
     $('#range-label').textContent = range + ' derniers jours';
   }
@@ -101,7 +103,7 @@
       tip.hidden = false;
       tip.style.left = (cx * rect.width / W) + 'px';
       tip.style.top = (cy * rect.height / H) + 'px';
-      tip.innerHTML = '<b>' + fmt(data[i].v) + ' visiteurs</b>' + data[i].date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+      tip.innerHTML = '<b>' + fmt(data[i].v) + (data[i].v > 1 ? ' visiteurs</b>' : ' visiteur</b>') + data[i].date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
     });
     hit.addEventListener('mouseleave', function () { xh.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; });
   }
@@ -120,7 +122,7 @@
     var q = stats.queries || [];
     $('#queries tbody').innerHTML = q.map(function (x) {
       return '<tr><td>' + esc(x.q) + '</td><td class="num">' + fmt(x.clics) + '</td><td class="num">' + String(x.position).replace('.', ',') + '</td></tr>';
-    }).join('') || '<tr><td colspan="3" class="muted">Search Console pas encore reliée.</td></tr>';
+    }).join('') || '<tr><td colspan="3" class="muted">' + (stats.relie.gsc && stats.queries ? 'Aucune recherche pour le moment.' : 'Pas encore de données.') + '</td></tr>';
   }
 
   /* ---------- Devis ---------- */

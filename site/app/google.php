@@ -4,8 +4,8 @@ declare(strict_types=1);
 /* =========================================================
  * Statistiques Google : GA4 (API Analytics Data) + Search Console.
  * Authentification par compte de service (JWT signé RS256), côté serveur.
- * Résultats mis en cache 1 h pour rester rapide et sous les quotas.
- * Sans configuration Google : données de démonstration, signalées comme telles.
+ * Résultats mis en cache 15 min pour rester rapide et sous les quotas.
+ * Uniquement des chiffres réels : ce qui n'est pas relié ou en panne reste vide, jamais inventé.
  * ========================================================= */
 
 const GA_CHANNELS_FR = [
@@ -15,9 +15,10 @@ const GA_CHANNELS_FR = [
     'Unassigned' => 'Non attribué',
 ];
 
-function google_configured(): bool {
-    $f = (string)cfg('google_service_account');
-    return $f !== '' && is_file($f) && (cfg('ga4_property_id') || cfg('gsc_site_url'));
+/** Services utilisables : un réglage et la clé du compte de service. */
+function google_relie(): array {
+    $cle = is_file(google_key_file());
+    return ['ga' => $cle && (bool)cfg('ga4_property_id'), 'gsc' => $cle && (bool)cfg('gsc_site_url')];
 }
 
 function http_json(string $method, string $url, ?array $body, array $headers = [], ?string $rawBody = null): array {
@@ -56,7 +57,7 @@ function google_token(): string {
     $c = is_file($cacheFile) ? json_decode((string)file_get_contents($cacheFile), true) : null;
     if ($c && ($c['exp'] ?? 0) > time() + 60) return $c['token'];
 
-    $sa = json_decode((string)file_get_contents((string)cfg('google_service_account')), true);
+    $sa = json_decode((string)file_get_contents(google_key_file()), true);
     if (empty($sa['client_email']) || empty($sa['private_key'])) throw new RuntimeException('Fichier de compte de service invalide');
     $now = time();
     $jwt = b64url(json_encode(['alg' => 'RS256', 'typ' => 'JWT'])) . '.' . b64url(json_encode([
@@ -77,77 +78,89 @@ function ga_report(array $body): array {
     return http_json('POST', $url, $body, ['Authorization: Bearer ' . google_token()]);
 }
 
-/** Statistiques du tableau de bord pour les N derniers jours. */
+/** Statistiques du tableau de bord pour les N derniers jours. Un chiffre inconnu vaut null, jamais une estimation. */
 function dashboard_stats(int $days): array {
     $days = in_array($days, [7, 30, 90], true) ? $days : 30;
-    $devis = devis_counts($days);
-
-    if (!google_configured()) return demo_stats($days, $devis);
-
-    $cacheFile = DATA_DIR . "/cache-stats-$days.json";
-    if (is_file($cacheFile) && filemtime($cacheFile) > time() - 3600) {
-        $s = json_decode((string)file_get_contents($cacheFile), true);
-    } else {
+    $relie = google_relie();
+    $s = ['ga' => null, 'gsc' => null];
+    $erreurs = [];
+    foreach (['ga' => 'ga_stats', 'gsc' => 'gsc_stats'] as $k => $f) {
+        if (!$relie[$k]) continue;
+        $cacheFile = DATA_DIR . "/cache-$k-$days.json";
+        $cache = is_file($cacheFile) ? json_decode((string)file_get_contents($cacheFile), true) : null;
+        if (is_array($cache) && filemtime($cacheFile) > time() - 900) { $s[$k] = $cache; continue; }
         try {
-            $s = live_stats($days);
-            file_put_contents($cacheFile, json_encode($s), LOCK_EX);
+            $s[$k] = $f($days);
+            file_put_contents($cacheFile, json_encode($s[$k]), LOCK_EX);
         } catch (Throwable $e) {
             error_log('[DTM] Google : ' . $e->getMessage());
-            $s = demo_stats($days, $devis);
-            $s['erreur'] = 'Connexion à Google impossible : ' . $e->getMessage() . ' — données de démonstration affichées.';
-            return $s;
+            $erreurs[] = ($k === 'ga' ? 'Google Analytics' : 'Search Console') . ' : ' . $e->getMessage();
         }
     }
-    $s['kpis']['devis'] = $devis;
-    $s['demo'] = false;
-    return $s;
+    $out = [
+        'relie'   => $relie,
+        'kpis'    => ['visiteurs' => $s['ga']['visiteurs'] ?? null, 'appels' => $s['ga']['appels'] ?? null, 'devis' => devis_counts($days)],
+        'daily'   => $s['ga']['daily'] ?? [],
+        'sources' => $s['ga']['sources'] ?? [],
+        'queries' => $s['gsc'],
+    ];
+    if ($erreurs) $out['erreur'] = 'Connexion à Google impossible. ' . implode(' — ', $erreurs);
+    return $out;
 }
 
-function live_stats(int $days): array {
-    $cur  = ['startDate' => $days . 'daysAgo', 'endDate' => 'today'];
-    $prev = ['startDate' => (2 * $days) . 'daysAgo', 'endDate' => ($days + 1) . 'daysAgo'];
-    $out = ['kpis' => [], 'daily' => [], 'sources' => [], 'queries' => [], 'queries_source' => null];
+/** Visiteurs, clics sur « Appeler » et provenance (Google Analytics 4). */
+function ga_stats(int $days): array {
+    // Deux périodes de même durée, aujourd'hui compris
+    $cur  = ['startDate' => ($days - 1) . 'daysAgo', 'endDate' => 'today'];
+    $prev = ['startDate' => (2 * $days - 1) . 'daysAgo', 'endDate' => $days . 'daysAgo'];
+    $out = [];
 
-    if (cfg('ga4_property_id')) {
-        // Visiteurs par jour
-        $r = ga_report(['dateRanges' => [$cur], 'dimensions' => [['name' => 'date']], 'metrics' => [['name' => 'activeUsers']],
-                        'orderBys' => [['dimension' => ['dimensionName' => 'date']]], 'keepEmptyRows' => true]);
-        foreach ($r['rows'] ?? [] as $row) {
-            $d = $row['dimensionValues'][0]['value'];
-            $out['daily'][] = ['date' => substr($d, 0, 4) . '-' . substr($d, 4, 2) . '-' . substr($d, 6, 2), 'v' => (int)$row['metricValues'][0]['value']];
-        }
-        // Total visiteurs période / période précédente
-        $r = ga_report(['dateRanges' => [$cur, $prev], 'metrics' => [['name' => 'activeUsers']]]);
-        $tot = ['date_range_0' => 0, 'date_range_1' => 0];
-        foreach ($r['rows'] ?? [] as $row) $tot[$row['dimensionValues'][0]['value'] ?? 'date_range_0'] = (int)$row['metricValues'][0]['value'];
-        $out['kpis']['visiteurs'] = ['cur' => $tot['date_range_0'], 'prev' => $tot['date_range_1']];
-        // Clics sur "Appeler" (événement envoyé par le site)
-        $r = ga_report(['dateRanges' => [$cur, $prev], 'dimensions' => [['name' => 'eventName']], 'metrics' => [['name' => 'eventCount']],
-                        'dimensionFilter' => ['filter' => ['fieldName' => 'eventName', 'stringFilter' => ['value' => 'clic_telephone']]]]);
-        $calls = ['date_range_0' => 0, 'date_range_1' => 0];
-        foreach ($r['rows'] ?? [] as $row) $calls[$row['dimensionValues'][1]['value'] ?? 'date_range_0'] = (int)$row['metricValues'][0]['value'];
-        $out['kpis']['appels'] = ['cur' => $calls['date_range_0'], 'prev' => $calls['date_range_1']];
-        // Provenance
-        $r = ga_report(['dateRanges' => [$cur], 'dimensions' => [['name' => 'sessionDefaultChannelGroup']], 'metrics' => [['name' => 'activeUsers']],
-                        'orderBys' => [['metric' => ['metricName' => 'activeUsers'], 'desc' => true]], 'limit' => 6]);
-        $sources = [];
-        foreach ($r['rows'] ?? [] as $row) {
-            $label = GA_CHANNELS_FR[$row['dimensionValues'][0]['value']] ?? $row['dimensionValues'][0]['value'];
-            $sources[$label] = ($sources[$label] ?? 0) + (int)$row['metricValues'][0]['value'];
-        }
-        foreach ($sources as $k => $v) $out['sources'][] = ['label' => $k, 'v' => $v];
+    // Visiteurs par jour : Google ne renvoie pas les jours sans visite, on les remet à zéro
+    $jours = [];
+    for ($i = $days - 1; $i >= 0; $i--) $jours[date('Ymd', strtotime("-$i days"))] = 0;
+    $r = ga_report(['dateRanges' => [$cur], 'dimensions' => [['name' => 'date']], 'metrics' => [['name' => 'activeUsers']]]);
+    foreach ($r['rows'] ?? [] as $row) {
+        $d = $row['dimensionValues'][0]['value'];
+        if (isset($jours[$d])) $jours[$d] = (int)$row['metricValues'][0]['value'];
     }
+    foreach ($jours as $d => $v) { $d = (string)$d; $out['daily'][] = ['date' => substr($d, 0, 4) . '-' . substr($d, 4, 2) . '-' . substr($d, 6, 2), 'v' => $v]; }
 
-    if (cfg('gsc_site_url')) {
-        $url = 'https://www.googleapis.com/webmasters/v3/sites/' . rawurlencode((string)cfg('gsc_site_url')) . '/searchAnalytics/query';
-        $r = http_json('POST', $url, [
-            'startDate' => date('Y-m-d', strtotime("-$days days")), 'endDate' => date('Y-m-d'),
-            'dimensions' => ['query'], 'rowLimit' => 8,
-        ], ['Authorization: Bearer ' . google_token()]);
-        foreach ($r['rows'] ?? [] as $row) {
-            $out['queries'][] = ['q' => $row['keys'][0], 'clics' => (int)$row['clicks'], 'position' => round((float)$row['position'], 1)];
-        }
-        $out['queries_source'] = 'Search Console';
+    // Total visiteurs période / période précédente
+    $r = ga_report(['dateRanges' => [$cur, $prev], 'metrics' => [['name' => 'activeUsers']]]);
+    $tot = ['date_range_0' => 0, 'date_range_1' => 0];
+    foreach ($r['rows'] ?? [] as $row) $tot[$row['dimensionValues'][0]['value'] ?? 'date_range_0'] = (int)$row['metricValues'][0]['value'];
+    $out['visiteurs'] = ['cur' => $tot['date_range_0'], 'prev' => $tot['date_range_1']];
+
+    // Clics sur "Appeler" (événement envoyé par le site)
+    $r = ga_report(['dateRanges' => [$cur, $prev], 'dimensions' => [['name' => 'eventName']], 'metrics' => [['name' => 'eventCount']],
+                    'dimensionFilter' => ['filter' => ['fieldName' => 'eventName', 'stringFilter' => ['value' => 'clic_telephone']]]]);
+    $calls = ['date_range_0' => 0, 'date_range_1' => 0];
+    foreach ($r['rows'] ?? [] as $row) $calls[$row['dimensionValues'][1]['value'] ?? 'date_range_0'] = (int)$row['metricValues'][0]['value'];
+    $out['appels'] = ['cur' => $calls['date_range_0'], 'prev' => $calls['date_range_1']];
+
+    // Provenance
+    $r = ga_report(['dateRanges' => [$cur], 'dimensions' => [['name' => 'sessionDefaultChannelGroup']], 'metrics' => [['name' => 'activeUsers']],
+                    'orderBys' => [['metric' => ['metricName' => 'activeUsers'], 'desc' => true]], 'limit' => 6]);
+    $sources = [];
+    foreach ($r['rows'] ?? [] as $row) {
+        $label = GA_CHANNELS_FR[$row['dimensionValues'][0]['value']] ?? $row['dimensionValues'][0]['value'];
+        $sources[$label] = ($sources[$label] ?? 0) + (int)$row['metricValues'][0]['value'];
+    }
+    $out['sources'] = [];
+    foreach ($sources as $k => $v) $out['sources'][] = ['label' => $k, 'v' => $v];
+    return $out;
+}
+
+/** Recherches Google qui amènent des visiteurs (Search Console). */
+function gsc_stats(int $days): array {
+    $url = 'https://www.googleapis.com/webmasters/v3/sites/' . rawurlencode((string)cfg('gsc_site_url')) . '/searchAnalytics/query';
+    $r = http_json('POST', $url, [
+        'startDate' => date('Y-m-d', strtotime('-' . ($days - 1) . ' days')), 'endDate' => date('Y-m-d'),
+        'dimensions' => ['query'], 'rowLimit' => 8,
+    ], ['Authorization: Bearer ' . google_token()]);
+    $out = [];
+    foreach ($r['rows'] ?? [] as $row) {
+        $out[] = ['q' => $row['keys'][0], 'clics' => (int)$row['clicks'], 'position' => round((float)$row['position'], 1)];
     }
     return $out;
 }
@@ -163,37 +176,6 @@ function devis_counts(int $days): array {
     $st->execute([$a, $b, $a]);
     $r = $st->fetch() ?: [];
     return ['cur' => (int)($r['cur'] ?? 0), 'prev' => (int)($r['prev'] ?? 0)];
-}
-
-/** Données fictives tant que Google n'est pas branché (signalées "demo"). */
-function demo_stats(int $days, array $devis): array {
-    mt_srand(42);
-    $all = [];
-    for ($i = 179; $i >= 0; $i--) {
-        $t = strtotime("-$i days");
-        $wk = in_array((int)date('w', $t), [0, 6], true) ? 1.18 : 1;
-        $all[] = ['date' => date('Y-m-d', $t), 'v' => (int)round((38 + (180 - $i) * 0.32) * $wk * (0.78 + mt_rand() / mt_getrandmax() * 0.44))];
-    }
-    $cur = array_slice($all, -$days);
-    $prev = array_slice($all, -2 * $days, $days);
-    $v = array_sum(array_column($cur, 'v'));
-    $pv = array_sum(array_column($prev, 'v'));
-    $k = $days / 30;
-    return [
-        'demo' => true,
-        'kpis' => [
-            'visiteurs' => ['cur' => $v, 'prev' => $pv],
-            'appels' => ['cur' => (int)round($v * 0.071), 'prev' => (int)round($pv * 0.064)],
-            'devis' => $devis,
-        ],
-        'daily' => $cur,
-        'sources' => array_map(fn($s) => ['label' => $s[0], 'v' => (int)round($v * $s[1])],
-            [['Recherche Google', .52], ['Google Maps (fiche)', .24], ['Accès direct', .14], ['Réseaux sociaux', .06], ['Autres sites', .04]]),
-        'queries' => array_map(fn($q) => ['q' => $q[0], 'clics' => max(1, (int)round($q[1] * $k)), 'position' => $q[2]],
-            [['serrurier aubervilliers', 64, 2.1], ['serrurier 93', 31, 4.8], ['ouverture porte aubervilliers', 22, 1.6],
-             ['serrurier saint denis', 18, 6.3], ['changement serrure aubervilliers', 12, 2.9], ['vitrier aubervilliers', 9, 3.4]]),
-        'queries_source' => 'Search Console',
-    ];
 }
 
 /* ---------- Réglages (super-administrateur uniquement) ---------- */
@@ -231,7 +213,8 @@ function google_save(array $in, ?array $up): ?string {
     }
     if (!photos_write(REGLAGES_JSON, (string)json_encode($v, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))) return "Enregistrement impossible (droits d'écriture du dossier app/data).";
     $GLOBALS['CFG'] = $v + $GLOBALS['CFG'];
-    foreach (['google-token.json', 'cache-stats-7.json', 'cache-stats-30.json', 'cache-stats-90.json'] as $f) @unlink(DATA_DIR . '/' . $f);
+    @unlink(DATA_DIR . '/google-token.json');
+    foreach (glob(DATA_DIR . '/cache-*.json') ?: [] as $f) @unlink($f);
     return null;
 }
 
