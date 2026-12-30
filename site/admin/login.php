@@ -46,7 +46,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <body>
 <section class="login">
   <form class="login__card" method="post" action="login.php">
-    <img src="../assets/img/logo-dtm.png" alt="DTM Multiservices" width="160" height="76">
+    <img src="../assets/img/logo-dtm.png" alt="DTMultiservices" width="160" height="76">
     <h1>Espace artisan</h1>
     <p>Suivez vos visites, vos appels et répondez à vos demandes de devis.</p>
     <?php if ($erreur): ?><p class="login__err" role="alert"><?= h($erreur) ?></p><?php endif; ?>

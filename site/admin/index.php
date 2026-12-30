@@ -11,7 +11,7 @@ $csrf = csrf_token();
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Espace artisan – DTM Multiservices</title>
+<title>Espace artisan – DTMultiservices</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf" content="<?= h($csrf) ?>">
 <link rel="icon" type="image/png" href="../assets/img/logo-dtm.png">

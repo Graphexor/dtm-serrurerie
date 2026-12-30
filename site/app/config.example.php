@@ -27,7 +27,7 @@ return [
     // Destinataire des nouvelles demandes de devis
     'notify_email' => 'depannetoutmultiservices@gmail.com',
     'from_email'   => 'contact@dtmultiservices.fr',   // adresse d'envoi (idéalement sur le domaine du site)
-    'from_name'    => 'DTM Multiservices',
+    'from_name'    => 'DTMultiservices',
     // SMTP : laisser 'smtp_host' vide pour utiliser la fonction mail() de l'hébergeur.
     // Gmail : smtp.gmail.com, port 465, utilisateur = adresse Gmail, mot de passe = "mot de passe d'application".
     'smtp_host'   => '',

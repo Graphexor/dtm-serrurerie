@@ -39,7 +39,7 @@ function photo_state(string $id, array $slot, array $chg): array {
         'src' => $src, 'w' => $size[0], 'h' => $size[1], 'titre' => $titre,
         'texte' => $slot['titre'] === null ? null : ($chg['texte'] ?? $slot['texte']),
         // La description d'origine ne correspond plus à une nouvelle photo : on prend le titre de la carte
-        'alt' => $perso ? ($titre ?? 'Intervention DTM Multiservices') : $slot['alt'],
+        'alt' => $perso ? ($titre ?? 'Intervention DTMultiservices') : $slot['alt'],
         'modifiee' => (bool)$chg,
     ];
 }

@@ -55,9 +55,9 @@ switch ($action) {
             if ($date !== '') $body .= 'Date proposée : ' . date('d/m/Y', strtotime($date)) . "\n";
             $body .= "----------------------------------------\n\n";
         }
-        $body .= "DTM Multiservices – Serrurier à Aubervilliers\n07 78 93 98 45 – " . cfg('notify_email') . "\n";
+        $body .= "DTMultiservices – Serrurier à Aubervilliers\n07 78 93 98 45 – " . cfg('notify_email') . "\n";
 
-        $sent = send_mail($to, "Votre devis DTM Multiservices – {$d['service']}", $body, (string)cfg('notify_email'));
+        $sent = send_mail($to, "Votre devis DTMultiservices – {$d['service']}", $body, (string)cfg('notify_email'));
         if (!$sent) json_out(['ok' => false, 'erreur' => "L'e-mail n'a pas pu partir. Vérifiez la configuration SMTP (app/config.php)."], 502);
 
         db()->prepare('UPDATE devis SET statut = ?, reponse_montant = ?, reponse_date = ?, reponse_message = ?, reponse_at = ?, email = ? WHERE id = ?')
@@ -143,8 +143,8 @@ switch ($action) {
             ->execute([$email, now_iso(), current_admin()]);
         // Invitation : lien pour créer son mot de passe (valable 72 h)
         $lien = create_password_link($email, 72 * 3600);
-        $sent = send_mail($email, 'Invitation – Espace artisan DTM Multiservices',
-            "Bonjour,\n\n" . current_admin() . " vous a donné accès à l'espace artisan du site DTM Multiservices (demandes de devis, photos du site et statistiques).\n\n"
+        $sent = send_mail($email, 'Invitation – Espace artisan DTMultiservices',
+            "Bonjour,\n\n" . current_admin() . " vous a donné accès à l'espace artisan du site DTMultiservices (demandes de devis, photos du site et statistiques).\n\n"
             . "Pour créer votre mot de passe, ouvrez ce lien (valable 72 heures, utilisable une seule fois) :\n\n$lien\n\n"
             . "Si le lien a expiré, utilisez « Créer ou réinitialiser mon mot de passe » sur la page de connexion :\n"
             . rtrim((string)cfg('site_url'), '/') . "/admin/login.php\n");

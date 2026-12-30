@@ -137,6 +137,14 @@ return array (
     'titre' => 'Fenêtres',
     'texte' => 'Pose de fenêtres bois, PVC ou alu, réparation et réglage des fenêtres qui ferment mal.',
   ),
+  'serrure-3-points-en-applique' => 
+  array (
+    'rubrique' => 'Installation',
+    'nom' => 'Serrure 3 points haute sécurité',
+    'alt' => 'Serrure 3 points en applique posée sur une porte d\'entrée',
+    'titre' => 'Serrure 3 points haute sécurité',
+    'texte' => 'Nous installons des serrures 3 points haute sécurité, à encastrer ou en applique. La porte se verrouille en haut, au milieu et en bas : elle résiste bien mieux à une effraction.',
+  ),
   'pose-verrou-haute-securite' => 
   array (
     'rubrique' => 'Installation',

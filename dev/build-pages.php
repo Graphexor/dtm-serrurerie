@@ -35,6 +35,7 @@ $PHOTOS = [
     'changement-cylindre-en-main' => 'Cylindre de serrure tenu en main lors d\'un remplacement',
     'porte-serrure-poignee'            => 'Porte avec serrure et poignée sur plaque',
     'cylindre-a2p-vachette-radial'     => 'Cylindre A2P Vachette Radial',
+    'serrure-3-points-en-applique'     => 'Serrure 3 points en applique posée sur une porte d\'entrée',
     'cylindre-neuf-cles-porte-bois'          => 'Cylindre neuf avec ses clés sur une porte en bois',
     'ouverture-porte-claquee-serrurier' => 'Serrurier en train d\'ouvrir une porte d\'appartement',
     'serrure-cassee-porte' => 'Serrure cassée, cylindre arraché, sur une porte rouge',
@@ -128,7 +129,7 @@ function page(array $p): string {
 <meta name="robots" content="' . $robots . '">
 ' . ($p['head'] ?? '') . '<meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:site_name" content="DTM Multiservices">
+<meta property="og:site_name" content="DTMultiservices">
 <meta property="og:title" content="' . h($p['title']) . '">
 <meta property="og:description" content="' . h($p['desc']) . '">
 <meta property="og:url" content="' . h($canon) . '">
@@ -153,7 +154,7 @@ function page(array $p): string {
 </div>
 <header class="header">
   <div class="wrap header__in">
-    <a href="/" class="brand" aria-label="DTM Multiservices – accueil"><img src="/assets/img/logo-dtm-blanc.png" alt="Logo DTM Multiservices, serrurier à Aubervilliers" width="150" height="71"></a>
+    <a href="/" class="brand" aria-label="DTMultiservices – accueil"><img src="/assets/img/logo-dtm-blanc.png" alt="Logo DTMultiservices, serrurier à Aubervilliers" width="150" height="71"></a>
     <nav class="nav" id="menu" aria-label="Navigation principale">
       ' . $nav . '
     </nav>
@@ -179,7 +180,7 @@ function footer(): string {
     return '<footer class="footer">
   <div class="wrap footer__in">
     <div>
-      <img src="/assets/img/logo-dtm-blanc.png" alt="DTM Multiservices" width="140" height="67" loading="lazy">
+      <img src="/assets/img/logo-dtm-blanc.png" alt="DTMultiservices" width="140" height="67" loading="lazy">
       <p>Serrurier, vitrier et menuisier à Aubervilliers et en Île-de-France. Dépannage 24h/24, installation sur rendez-vous.</p>
       <p class="footer__contact"><a href="tel:' . TEL_I . '">' . TEL . '</a><br><a href="mailto:' . MAIL . '">' . MAIL . '</a><br>Aubervilliers (93300)</p>
     </div>
@@ -192,7 +193,7 @@ function footer(): string {
       <p><a href="/">Accueil</a><br><a href="/#vitrerie">Vitrerie</a><br><a href="/#menuiserie">Menuiserie</a><br><a href="/tarifs/">Tarifs</a><br><a href="/mentions-legales/">Mentions légales</a><br><a href="/confidentialite/">Confidentialité</a><br><a href="#" data-cookies>Gérer les cookies</a><br><a href="/admin/" rel="nofollow">Espace artisan</a></p>
     </div>
   </div>
-  <p class="footer__legal wrap">© ' . date('Y') . ' DTM Multiservices · Serrurier, vitrier et menuisier · Aubervilliers et Île-de-France</p>
+  <p class="footer__legal wrap">© ' . date('Y') . ' DTMultiservices — Tous droits réservés.</p>
 </footer>';
 }
 
@@ -309,11 +310,11 @@ $MENUISERIE = [
     [null, 'Réparation, réglage et rabotage', 'Chambranle arraché après effraction, gâche fendue, porte qui frotte ou force sur la serrure : nous remettons la porte et son cadre en état.', 'Réparation'],
 ];
 $INSTALL = [
+    ['serrure-3-points-en-applique', 'Serrure 3 points haute sécurité', 'Nous installons des serrures 3 points haute sécurité, à encastrer ou en applique. La porte se verrouille en haut, au milieu et en bas : elle résiste bien mieux à une effraction.'],
     ['pose-verrou-haute-securite', 'Verrou haute sécurité', 'Verrou en applique ou à cylindre, cornière anti-pince : une protection supplémentaire, sans changer la porte.'],
     ['cylindre-a2p-vachette-radial', 'Cylindre haute sécurité et A2P', 'Cylindres anti-crochetage et anti-casse, clés protégées par carte de propriété, plusieurs serrures sur la même clé.'],
     ['installation-ferme-porte-groom-neuf', 'Ferme-porte (groom)', 'Pour les halls d\'immeuble, commerces et bureaux : pose, remplacement et réglage pour une fermeture douce.'],
     ['ecran-visualisation-entree', 'Caméra, alarme, digicode', 'Voir qui est à la porte, filtrer les accès, être alerté : installation, réglage et programmation de vos appareils.'],
-    [null, 'Serrure 3 points et multipoints', 'Serrure en applique, à encastrer ou carénée, jusqu\'aux modèles certifiés A2P, pour renforcer nettement votre porte d\'entrée. Blindage de porte possible.', 'Sécurité'],
     [null, 'Syndics, bailleurs et commerces', 'Parties communes et locaux pro : serrures de hall, de local vélos ou poubelles, boîtes aux lettres, ferme-portes. Devis et facture au nom de la copropriété ou de la société.', 'Professionnels'],
 ];
 // Avant / après : [photo avant, photo après, titre, texte]
@@ -519,7 +520,7 @@ if ($dbl) throw new RuntimeException('Photo en double sur l\'accueil : ' . implo
 
 $homeLd = [
     ['@context' => 'https://schema.org', '@type' => 'Locksmith', '@id' => SITE . '/#entreprise',
-     'name' => 'DTM Multiservices', 'alternateName' => 'Dépanne Tout Multiservices', 'slogan' => 'Vos experts multiservices',
+     'name' => 'DTMultiservices', 'alternateName' => ['DTM', 'Dépanne Tout Multiservices'], 'slogan' => 'Vos experts multiservices',
      'description' => 'Serrurier, vitrier et menuisier à Aubervilliers : dépannage 24h/24 et installation en Île-de-France.',
      'url' => SITE . '/', 'logo' => SITE . '/assets/img/logo-dtm.png', 'image' => SITE . '/assets/img/cylindre-neuf-cles-porte-bois.webp',
      'telephone' => TEL_I, 'email' => MAIL, 'priceRange' => '€€',
@@ -532,7 +533,7 @@ $homeLd = [
     faqLd($FAQ_HOME),
 ];
 foreach ($VIDEOS as [$v, $titre, $desc]) {
-    $homeLd[] = ['@context' => 'https://schema.org', '@type' => 'VideoObject', 'name' => $titre . ' – DTM Multiservices', 'description' => $desc,
+    $homeLd[] = ['@context' => 'https://schema.org', '@type' => 'VideoObject', 'name' => $titre . ' – DTMultiservices', 'description' => $desc,
         'thumbnailUrl' => SITE . '/assets/video/' . $v . '.webp', 'contentUrl' => SITE . '/assets/video/' . $v . '.mp4', 'uploadDate' => $TODAY];
 }
 
@@ -643,7 +644,7 @@ foreach ($VILLES as $slug => $v) {
     $ld = [
         ['@context' => 'https://schema.org', '@type' => 'Service',
          'name' => 'Serrurier ' . $long, 'serviceType' => 'Serrurerie, vitrerie et menuiserie',
-         'provider' => ['@id' => SITE . '/#entreprise', '@type' => 'Locksmith', 'name' => 'DTM Multiservices', 'telephone' => TEL_I, 'url' => SITE . '/'],
+         'provider' => ['@id' => SITE . '/#entreprise', '@type' => 'Locksmith', 'name' => 'DTMultiservices', 'telephone' => TEL_I, 'url' => SITE . '/'],
          'areaServed' => ['@type' => $v['type'] ?? (str_starts_with($slug, 'paris') ? 'AdministrativeArea' : 'City'), 'name' => $long] + ($estDep ? [] : ['postalCode' => $v['cp']]),
          'url' => SITE . $path],
         ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
@@ -699,38 +700,48 @@ echo "✔ $path\n";
 /* =====================================================================
    PAGES LÉGALES
    ===================================================================== */
-function todo(string $s): string { return '<mark class="todo">' . h($s) . '</mark>'; }
+// Médiateur : ajouter le CM2C (49 rue de Ponthieu, 75008 Paris, www.cm2c.net) dès que le client confirme son adhésion.
 
 $legal = [
-'/mentions-legales/' => ['Mentions légales', 'Mentions légales du site DTM Multiservices, serrurier, vitrier et menuisier à Aubervilliers (93300) : éditeur, hébergeur, assurance.', '
+'/mentions-legales/' => ['Mentions légales', 'Mentions légales du site DTMultiservices, serrurier, vitrier et menuisier à Aubervilliers (93300) : éditeur, hébergeur, assurance.', '
 <h2>Éditeur du site</h2>
-<p><strong>DTM Multiservices</strong> (Dépanne Tout Multiservices)<br>
-Forme juridique : ' . todo('à compléter (ex. entreprise individuelle, SASU…)') . '<br>
-SIRET : ' . todo('à compléter') . '<br>
-Adresse : ' . todo('numéro et rue à compléter') . ', 93300 Aubervilliers<br>
+<p>Dénomination sociale : <strong>DTMultiservices</strong><br>
+Enseigne : DTM<br>
+Forme juridique : société par actions simplifiée unipersonnelle (SASU)<br>
+Capital social : 1 000 €<br>
+SIRET : 107 672 198 00010<br>
+Immatriculation : 107 672 198 RCS Bobigny<br>
+Siège social : 13 allée Marcel Nouvian, 93300 Aubervilliers<br>
 Téléphone : <a href="tel:' . TEL_I . '">' . TEL . '</a><br>
 E-mail : <a href="mailto:' . MAIL . '">' . MAIL . '</a><br>
-N° de TVA intracommunautaire : ' . todo('à compléter, ou « TVA non applicable, art. 293 B du CGI »') . '<br>
-Directeur de la publication : ' . todo('nom et prénom du dirigeant') . '</p>
+Directeur de la publication : le président de DTMultiservices</p>
 
 <h2>Hébergement</h2>
-<p>' . todo('Nom de l\'hébergeur, adresse et téléphone (ex. o2switch, OVH, Hostinger…)') . '</p>
+<p>Hébergeur : Hostinger International Limited<br>
+Adresse : 61 Lordou Vironos Street, 6023 Larnaca, Chypre<br>
+Téléphone : <a href="tel:+37064503378">+370 645 03378</a><br>
+Site : <a href="https://www.hostinger.com/fr" rel="noopener nofollow" target="_blank">www.hostinger.com</a></p>
 
 <h2>Assurance professionnelle</h2>
-<p>' . todo('Nom de l\'assureur, n° de contrat et zone couverte (responsabilité civile professionnelle et, le cas échéant, garantie décennale)') . '</p>
+<p>Assureur : ERGO France – ERGO Versicherung AG, succursale France<br>
+Adresse : 12 bis rue de la Victoire, 75009 Paris<br>
+Numéro de contrat : SV75018041T44212<br>
+Garanties : responsabilité civile générale et responsabilité civile décennale<br>
+Activité déclarée au contrat : serrurerie-métallerie</p>
 
 <h2>Médiation de la consommation</h2>
-<p>Conformément aux articles L.612-1 et suivants du Code de la consommation, en cas de litige non résolu avec nous, le client particulier peut recourir gratuitement au médiateur de la consommation suivant : ' . todo('nom, adresse et site du médiateur auquel l\'entreprise adhère') . '.</p>
+<p>Pour toute réclamation, le client peut écrire à DTMultiservices par e-mail à <a href="mailto:' . MAIL . '">' . MAIL . '</a> ou par courrier au 13 allée Marcel Nouvian, 93300 Aubervilliers.</p>
+<p>Si le litige persiste après cette réclamation écrite, le consommateur a le droit de recourir gratuitement à un médiateur de la consommation (articles L.612-1 et suivants du Code de la consommation).</p>
 
 <h2>Propriété intellectuelle</h2>
-<p>Les textes, photos, vidéos et le logo de ce site appartiennent à DTM Multiservices. Toute reproduction sans autorisation est interdite.</p>
+<p>Les textes, photographies, vidéos et logos publiés sur ce site sont la propriété de DTMultiservices ou de leurs titulaires respectifs. Sous réserve des exceptions prévues par la loi, leur reproduction nécessite l\'autorisation du titulaire des droits.</p>
 
 <h2>Données personnelles et cookies</h2>
-<p>Voir notre <a href="/confidentialite/">politique de confidentialité</a>.</p>'],
+<p>Voir notre <a href="/confidentialite/">politique de confidentialité</a>. Vous pouvez changer vos préférences à tout moment : <a href="#" data-cookies>gérer les cookies</a>.</p>'],
 
-'/confidentialite/' => ['Politique de confidentialité', 'Comment DTM Multiservices utilise et protège vos données personnelles (demandes de devis) et les cookies de mesure d\'audience du site.', '
+'/confidentialite/' => ['Politique de confidentialité', 'Comment DTMultiservices utilise et protège vos données personnelles (demandes de devis) et les cookies de mesure d\'audience du site.', '
 <h2>Qui est responsable de vos données ?</h2>
-<p>DTM Multiservices, Aubervilliers (93300) — <a href="mailto:' . MAIL . '">' . MAIL . '</a>.</p>
+<p>DTMultiservices, 13 allée Marcel Nouvian, 93300 Aubervilliers — <a href="mailto:' . MAIL . '">' . MAIL . '</a>.</p>
 
 <h2>Quelles données et pourquoi ?</h2>
 <p>Quand vous demandez un devis, nous recevons : votre nom, votre téléphone, votre e-mail (facultatif), votre ville, le type d\'intervention et votre message. Ces données servent <strong>uniquement</strong> à vous recontacter et à établir votre devis. Elles ne sont jamais vendues ni utilisées pour de la publicité.</p>
@@ -741,7 +752,7 @@ Directeur de la publication : ' . todo('nom et prénom du dirigeant') . '</p>
 <p>Les demandes de devis sont conservées <strong>3 ans</strong> après notre dernier échange, puis supprimées. Les factures sont conservées 10 ans, comme l\'exige la loi.</p>
 
 <h2>Qui y a accès ?</h2>
-<p>Seulement DTM Multiservices et notre hébergeur, ' . todo('nom de l\'hébergeur') . ', qui stocke le site et les demandes en France ou dans l\'Union européenne.</p>
+<p>Seulement DTMultiservices et notre hébergeur, Hostinger, qui stocke le site et les demandes en France ou dans l\'Union européenne.</p>
 
 <h2>Cookies et mesure d\'audience</h2>
 <p>Avec votre accord seulement, nous utilisons <strong>Google Analytics</strong> pour savoir combien de personnes visitent le site et d\'où elles viennent. Ces cookies sont conservés 13 mois au maximum. Si vous refusez, aucun cookie de mesure n\'est déposé et le site fonctionne normalement.</p>
@@ -757,7 +768,7 @@ foreach ($legal as $path => [$titre, $desc, $html]) {
 <nav class="crumbs wrap" aria-label="Fil d\'Ariane"><a href="/">Accueil</a> <span>›</span> <span aria-current="page">' . h($titre) . '</span></nav>
 <section class="section legal"><div class="wrap legal__in"><h1>' . h($titre) . '</h1><p class="muted">Dernière mise à jour : ' . date('d/m/Y') . '</p>' . $html . '</div></section>';
     @mkdir($OUT . $path, 0755, true);
-    file_put_contents($OUT . $path . 'index.html', page(['title' => $titre . ' | DTM Multiservices', 'desc' => $desc, 'path' => $path, 'body' => $body]));
+    file_put_contents($OUT . $path . 'index.html', page(['title' => $titre . ' | DTMultiservices', 'desc' => $desc, 'path' => $path, 'body' => $body]));
     $sitemap[] = [$path, '0.2', 'yearly'];
     echo "✔ $path\n";
 }

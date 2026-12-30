@@ -28,7 +28,7 @@ if ($etape === 'demander' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (filter_var($email, FILTER_VALIDATE_EMAIL) && find_admin($email)) {
             $lien = create_password_link($email, 3600);
             send_mail($email, 'Votre mot de passe – Espace artisan DTM',
-                "Bonjour,\n\nPour créer ou changer le mot de passe de votre accès à l'espace artisan DTM Multiservices, ouvrez ce lien (valable 1 heure, utilisable une seule fois) :\n\n$lien\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail.\n");
+                "Bonjour,\n\nPour créer ou changer le mot de passe de votre accès à l'espace artisan DTMultiservices, ouvrez ce lien (valable 1 heure, utilisable une seule fois) :\n\n$lien\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail.\n");
         }
         // Même message dans tous les cas : on ne révèle pas qui est administrateur
         $info = "Si cette adresse est bien celle d'un administrateur, un e-mail avec un lien vient d'être envoyé. Pensez à regarder dans les spams.";
@@ -71,7 +71,7 @@ if ($etape === 'choisir') {
 <section class="login">
   <?php if ($etape === 'choisir'): ?>
   <form class="login__card" method="post" action="mot-de-passe.php?token=<?= h($token) ?>">
-    <img src="../assets/img/logo-dtm.png" alt="DTM Multiservices" width="160" height="76">
+    <img src="../assets/img/logo-dtm.png" alt="DTMultiservices" width="160" height="76">
     <h1>Choisir mon mot de passe</h1>
     <p>Compte : <b><?= h($email) ?></b></p>
     <?php if ($erreur): ?><p class="login__err" role="alert"><?= h($erreur) ?></p><?php endif; ?>
@@ -83,7 +83,7 @@ if ($etape === 'choisir') {
   </form>
   <?php else: ?>
   <form class="login__card" method="post" action="mot-de-passe.php">
-    <img src="../assets/img/logo-dtm.png" alt="DTM Multiservices" width="160" height="76">
+    <img src="../assets/img/logo-dtm.png" alt="DTMultiservices" width="160" height="76">
     <h1>Mot de passe</h1>
     <p>Saisissez votre adresse e-mail d'administrateur : vous recevrez un lien pour créer ou changer votre mot de passe.</p>
     <?php if ($erreur): ?><p class="login__err" role="alert"><?= h($erreur) ?></p><?php endif; ?>
