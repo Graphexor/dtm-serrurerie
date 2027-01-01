@@ -104,7 +104,11 @@ function dashboard_stats(int $days): array {
         'sources' => $s['ga']['sources'] ?? [],
         'queries' => $s['gsc'],
     ];
-    if ($erreurs) $out['erreur'] = 'Connexion à Google impossible. ' . implode(' — ', $erreurs);
+    if ($erreurs) {
+        // Analytics répond : seules les recherches Google manquent, les visites affichées sont bonnes
+        $out['erreur'] = ($s['ga'] !== null ? 'Google Analytics est relié. Les recherches Google ne sont pas encore accessibles. ' : 'Connexion à Google impossible. ')
+            . implode(' — ', $erreurs);
+    }
     return $out;
 }
 

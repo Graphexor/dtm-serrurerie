@@ -19,7 +19,7 @@ switch ($action) {
     case 'stats':
         $s = dashboard_stats((int)($_GET['range'] ?? 30));
         // Le détail technique de Google ne concerne que le super-administrateur
-        if (isset($s['erreur']) && !is_super_admin()) $s['erreur'] = 'Statistiques Google momentanément indisponibles.';
+        if (isset($s['erreur']) && !is_super_admin()) $s['erreur'] = $s['kpis']['visiteurs'] !== null ? 'Les recherches Google ne sont pas encore disponibles.' : 'Statistiques Google momentanément indisponibles.';
         json_out(['ok' => true] + $s);
 
     case 'devis':
